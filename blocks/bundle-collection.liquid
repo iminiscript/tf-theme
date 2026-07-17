@@ -14,7 +14,7 @@
   assign default_product   = section.settings.default_product
 -%}
 
-<div
+<bundle-collection-component
   class="bundle-collection"
   data-role="bundle-collection"
   data-skip-subtree-update
@@ -65,7 +65,7 @@
       Set a collection in the section settings to show products here.
     </p>
   {%- endif -%}
-</div>
+</bundle-collection-component>
 
 {% schema %}
 {

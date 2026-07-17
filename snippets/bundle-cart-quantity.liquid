@@ -2,25 +2,51 @@
   Renders a single quantity stepper and remove button for a bundle cart row.
   On interaction, bundle-qty-component (defined in bundle-builder.js) POSTs
   to /cart/update.js with an updates object keyed by all variant ids from
-  _bundle_ids, setting them all to the new quantity atomically (0 = remove).
+  _bundle_ids (or by line-item key when _bundle_slot is present for duplicate
+  variants), setting them all to the new quantity atomically (0 = remove).
 
   @param {object} bundle_item - A cart line belonging to the bundle.
                                 Reads _bundle_ids and quantity.
+  @param {object} [cart]      - The full cart object. When supplied, enables
+                                duplicate-variant detection (line-key addressing).
 
   @example
-  {% render 'bundle-cart-quantity', bundle_item: bundle_item %}
+  {% render 'bundle-cart-quantity', bundle_item: bundle_item, cart: cart %}
 {% enddoc %}
 
 {%- liquid
-  assign bundle_ids    = bundle_item.properties._bundle_ids | default: ''
-  assign bundle_title  = bundle_item.properties._bundle_title | default: 'bundle'
-  assign bundle_qty    = bundle_item.quantity
+  assign bundle_ids   = bundle_item.properties._bundle_ids | default: ''
+  assign bundle_title = bundle_item.properties._bundle_title | default: 'bundle'
+  assign bundle_qty   = bundle_item.quantity
+
+  # Detect duplicate variant ids: if any bundle line carries _bundle_slot,
+  # collect line-item keys so JS can use /cart/update.js keyed by line key
+  # (not variant id) — prevents incorrectly updating non-bundle lines sharing
+  # the same variant.
+  assign has_slot_lines    = false
+  assign bundle_line_keys  = ''
+  if cart != blank
+    for item in cart.items
+      if item.properties._bundle_type == 'kit' and item.properties._bundle_ids == bundle_ids
+        if item.properties._bundle_slot != blank
+          assign has_slot_lines = true
+        endif
+        if bundle_line_keys == ''
+          assign bundle_line_keys = item.key
+        else
+          assign bundle_line_keys = bundle_line_keys | append: ',' | append: item.key
+        endif
+      endif
+    endfor
+  endif
 -%}
 
 <bundle-qty-component
   class="bundle-cart-item__actions"
   data-bundle-ids="{{ bundle_ids }}"
   data-qty="{{ bundle_qty }}"
+  data-has-slot="{{ has_slot_lines }}"
+  data-line-keys="{{ bundle_line_keys }}"
 >
   <div class="bundle-cart-item__qty-stepper">
     <button

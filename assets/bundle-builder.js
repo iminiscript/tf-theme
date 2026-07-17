@@ -558,6 +558,12 @@ class BundleAddToCartComponent extends HTMLElement {
 class BundleCartQuantityComponent extends HTMLElement {
   connectedCallback() {
     this._bundleIds = this.dataset.bundleIds || '';
+    // When _bundle_slot is present on any member line (duplicate variant ids),
+    // the Liquid snippet sets data-has-slot="true" and data-line-keys with the
+    // comma-joined Shopify line-item keys so we update by key — not variant id —
+    // to avoid incorrectly changing non-bundle lines that share the same variant.
+    this._hasSlot = this.dataset.hasSlot === 'true';
+    this._lineKeys = this.dataset.lineKeys || '';
     this._qtyInput = this.querySelector('[data-role="qty-input"]');
 
     this.addEventListener('click', (e) => {
@@ -586,25 +592,46 @@ class BundleCartQuantityComponent extends HTMLElement {
 
   /**
    * Set ALL bundle member lines to newQty atomically via /cart/update.js.
-   * Uses variant IDs as keys (handles the common case; duplicate-variant
-   * bundles use _bundle_slot per-line property so variant IDs are distinct
-   * at the Shopify level since identical variants with different properties
-   * are treated as separate line items).
+   *
+   * Standard case (no duplicate variant ids):
+   *   Uses variant IDs as keys — fast and correct when all selected variants
+   *   are distinct.
+   *
+   * Duplicate-variant case (_bundle_slot present on member lines):
+   *   Uses Shopify line-item keys emitted by snippets/bundle-cart-quantity.liquid
+   *   via data-line-keys. This prevents the update from accidentally changing
+   *   non-bundle lines that share the same variant id.
+   *
    * @param {number} newQty
    */
   async _updateQty(newQty) {
     if (!this._bundleIds) return;
 
-    const variantIds = this._bundleIds
-      .split(',')
-      .map((id) => id.trim())
-      .filter(Boolean);
-    if (!variantIds.length) return;
-
     const updates = {};
-    variantIds.forEach((id) => {
-      updates[id] = newQty;
-    });
+
+    if (this._hasSlot && this._lineKeys) {
+      // Duplicate-variant bundle: address by Shopify line-item key
+      const keys = this._lineKeys
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean);
+      if (!keys.length) return;
+      keys.forEach((key) => {
+        updates[key] = newQty;
+      });
+    } else {
+      // Standard bundle: address by variant id
+      const variantIds = this._bundleIds
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean);
+      if (!variantIds.length) return;
+      variantIds.forEach((id) => {
+        updates[id] = newQty;
+      });
+    }
+
+    if (!Object.keys(updates).length) return;
 
     try {
       const root =
