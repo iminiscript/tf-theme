@@ -2116,5 +2116,144 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "t:names.gwp",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:content.gwp_behavior"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_gwp",
+        "label": "t:settings.enable_gwp",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_gwp_pdp",
+        "label": "t:settings.enable_gwp_pdp",
+        "default": false
+      },
+      {
+        "type": "product",
+        "id": "gwp_product",
+        "label": "t:settings.gwp_product"
+      },
+      {
+        "type": "number",
+        "id": "gwp_threshold",
+        "label": "t:settings.gwp_threshold",
+        "default": 100
+      },
+      {
+        "type": "text",
+        "id": "gwp_progress_prefix",
+        "label": "t:settings.gwp_progress_prefix",
+        "default": "You're"
+      },
+      {
+        "type": "text",
+        "id": "gwp_progress_text",
+        "label": "t:settings.gwp_progress_text",
+        "default": "away from your free gift"
+      },
+      {
+        "type": "text",
+        "id": "gwp_success_text",
+        "label": "t:settings.gwp_success_text",
+        "default": "You've unlocked your free gift!"
+      },
+      {
+        "type": "header",
+        "content": "t:content.gwp_appearance"
+      },
+      {
+        "type": "text",
+        "id": "gwp_title",
+        "label": "t:settings.gwp_title"
+      },
+      {
+        "type": "range",
+        "id": "gwp_title_size",
+        "label": "t:settings.gwp_title_size",
+        "min": 10,
+        "max": 30,
+        "step": 1,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "color",
+        "id": "gwp_title_color",
+        "label": "t:settings.gwp_title_color",
+        "default": "#000000"
+      },
+      {
+        "type": "range",
+        "id": "gwp_text_size",
+        "label": "t:settings.gwp_text_size",
+        "min": 10,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 13
+      },
+      {
+        "type": "color",
+        "id": "gwp_text_color",
+        "label": "t:settings.gwp_text_color",
+        "default": "#000000"
+      },
+      {
+        "type": "color",
+        "id": "gwp_bg_color",
+        "label": "t:settings.gwp_bg_color",
+        "default": "#f5f5f5"
+      },
+      {
+        "type": "color",
+        "id": "gwp_track_color",
+        "label": "t:settings.gwp_track_color",
+        "default": "#e0e0e0"
+      },
+      {
+        "type": "color",
+        "id": "gwp_fill_color",
+        "label": "t:settings.gwp_fill_color",
+        "default": "#000000"
+      },
+      {
+        "type": "range",
+        "id": "gwp_bar_height",
+        "label": "t:settings.gwp_bar_height",
+        "min": 2,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 8
+      },
+      {
+        "type": "range",
+        "id": "gwp_bar_radius",
+        "label": "t:settings.gwp_bar_radius",
+        "min": 0,
+        "max": 20,
+        "step": 2,
+        "unit": "px",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "gwp_padding",
+        "label": "t:settings.gwp_padding",
+        "min": 0,
+        "max": 40,
+        "step": 4,
+        "unit": "px",
+        "default": 16
+      }
+    ]
   }
 ]
