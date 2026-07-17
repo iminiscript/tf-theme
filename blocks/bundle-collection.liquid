@@ -1,0 +1,116 @@
+{%- liquid
+  assign picker_collection = section.settings.collection
+-%}
+
+<bundle-collection-component
+  {{ block.shopify_attributes }}
+  data-bundle-collection
+  data-skip-subtree-update
+  class="bundle-collection"
+>
+  {%- if picker_collection != blank -%}
+    <span class="bundle-collection__label">Or choose a different product:</span>
+
+    <div class="bundle-collection__grid">
+      {%- for product in picker_collection.products limit: 12 -%}
+        <button
+          class="bundle-collection__thumb{% if forloop.first %} bundle-collection__thumb--active{% endif %}"
+          type="button"
+          aria-label="{{ product.title | escape }}"
+          data-handle="{{ product.handle }}"
+          data-product-id="{{ product.id }}"
+          on:click="/handleThumbClick"
+        >
+          {%- if product.featured_image -%}
+            {{-
+              product.featured_image
+              | image_url: width: 150
+              | image_tag:
+                class: 'bundle-collection__thumb-image',
+                alt: product.title,
+                loading: 'lazy',
+                width: 75,
+                height: 75
+            -}}
+          {%- else -%}
+            <span class="bundle-collection__thumb-placeholder">
+              {{- product.title | truncate: 12, '…' -}}
+            </span>
+          {%- endif -%}
+        </button>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <p class="bundle-collection__empty">
+      No collection selected. Configure a collection in the section settings.
+    </p>
+  {%- endif -%}
+</bundle-collection-component>
+
+{% javascript %}
+  import { Component } from '@theme/component';
+
+  /**
+   * BundleCollectionComponent  <bundle-collection-component>
+   *
+   * Renders product thumbnails for one bundle slot's collection picker.
+   * Dispatches 'bundle:product-selected' upward to bundle-showcase-component.
+   * Listens for 'bundle:product-changed' to update the active thumbnail
+   * after a Section Rendering API product swap.
+   */
+  class BundleCollectionComponent extends Component {
+    connectedCallback() {
+      super.connectedCallback();
+
+      // Update active thumbnail after the showcase component morphs a new product in
+      this.addEventListener('bundle:product-changed', (event) => {
+        const handle = event.detail?.handle;
+        if (!handle) return;
+        this.querySelectorAll('.bundle-collection__thumb').forEach((btn) => {
+          btn.classList.toggle(
+            'bundle-collection__thumb--active',
+            btn.dataset.handle === handle
+          );
+        });
+      });
+    }
+
+    /**
+     * Thumbnail click — highlights the selected product and bubbles
+     * 'bundle:product-selected' up to bundle-showcase-component.
+     * Bound declaratively via on:click="/handleThumbClick".
+     * @param {Event} event
+     */
+    handleThumbClick(event) {
+      const btn = /** @type {HTMLElement} */ (event.target).closest('[data-handle]');
+      if (!btn) return;
+
+      const handle = btn.dataset.handle;
+      const productId = btn.dataset.productId;
+      if (!handle) return;
+
+      // Immediate visual feedback
+      this.querySelectorAll('.bundle-collection__thumb').forEach((el) => {
+        el.classList.toggle('bundle-collection__thumb--active', el === btn);
+      });
+
+      // Bubble up to bundle-showcase-component for the SRA swap
+      this.dispatchEvent(
+        new CustomEvent('bundle:product-selected', {
+          bubbles: true,
+          detail: { handle, productId },
+        })
+      );
+    }
+  }
+
+  customElements.define('bundle-collection-component', BundleCollectionComponent);
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Collection picker",
+  "tag": null,
+  "limit": 1
+}
+{% endschema %}

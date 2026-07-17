@@ -1,0 +1,167 @@
+{% doc %}
+  Renders ONE grouped bundle row inside the cart table tbody.
+
+  @param {object} bundle_item - The first cart line with _bundle_type == 'kit' for this bundle
+  @param {object} cart - The full cart object
+  @param {string} [context] - 'drawer' or blank
+{% enddoc %}
+
+{%- liquid
+  assign bundle_ids      = bundle_item.properties._bundle_ids
+  assign bundle_title    = bundle_item.properties._bundle_title | default: bundle_item.product.title
+  assign bundle_image    = bundle_item.properties._bundle_image
+  assign bundle_link     = bundle_item.properties._bundle_link | default: bundle_item.url
+  assign discount_pct    = bundle_item.properties._bundle_discount_percentage | plus: 0
+  assign regular_cents   = bundle_item.properties._bundle_regular_price | plus: 0
+  assign discounted_cents = bundle_item.properties._bundle_discounted_price | plus: 0
+  assign savings_cents   = regular_cents | minus: discounted_cents
+
+  if settings.currency_code_enabled_cart_items
+    assign regular_money    = regular_cents    | money_with_currency
+    assign discounted_money = discounted_cents | money_with_currency
+    assign savings_money    = savings_cents    | money_with_currency
+  else
+    assign regular_money    = regular_cents    | money
+    assign discounted_money = discounted_cents | money
+    assign savings_money    = savings_cents    | money
+  endif
+
+  # Collect all bundle component lines for content list
+  assign bundle_lines = '' | split: ''
+  for cart_item in cart.items
+    if cart_item.properties._bundle_type == 'kit' and cart_item.properties._bundle_ids == bundle_ids
+      assign bundle_lines = bundle_lines | concat: (cart_item | json | split: '')
+    endif
+  endfor
+-%}
+
+<tr
+  class="bundle-cart-item cart-items__table-row"
+  data-bundle-ids="{{ bundle_ids | escape }}"
+  role="row"
+>
+  {{- 'bundle-builder.css' | asset_url | stylesheet_tag -}}
+  <td
+    class="bundle-cart-item__media cart-items__media"
+    role="cell"
+    headers="productImage"
+  >
+    {%- if bundle_image != blank -%}
+      <a href="{{ bundle_link }}" class="bundle-cart-item__media-link">
+        <img
+          src="{{ bundle_image }}"
+          alt="{{ bundle_title | escape }}"
+          width="120"
+          height="120"
+          loading="lazy"
+          class="bundle-cart-item__media-image"
+        >
+      </a>
+    {%- elsif bundle_item.image -%}
+      <a href="{{ bundle_link }}" class="bundle-cart-item__media-link">
+        {{- bundle_item.image | image_url: width: 240 | image_tag:
+          class: 'bundle-cart-item__media-image',
+          alt: bundle_title,
+          loading: 'lazy',
+          width: 120,
+          height: 120
+        -}}
+      </a>
+    {%- else -%}
+      <div class="bundle-cart-item__media-placeholder">Bundle</div>
+    {%- endif -%}
+  </td>
+
+  <td
+    class="bundle-cart-item__details cart-items__details"
+    role="cell"
+    headers="productInformation"
+  >
+    <p class="bundle-cart-item__title">{{ bundle_title | escape }}</p>
+
+    <ul class="bundle-cart-item__contents" aria-label="Bundle contents">
+      {%- for cart_item in cart.items -%}
+        {%- if cart_item.properties._bundle_type == 'kit'
+          and cart_item.properties._bundle_ids == bundle_ids -%}
+          <li>
+            {{- cart_item.product.title -}}
+            {%- unless cart_item.variant.title == 'Default Title' -%}
+              &nbsp;·&nbsp;{{ cart_item.variant.title }}
+            {%- endunless -%}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+
+    <div class="bundle-cart-item__price-row">
+      {%- if discount_pct > 0 and regular_cents > discounted_cents -%}
+        <s class="bundle-cart-item__price-regular">{{ regular_money }}</s>
+        <span class="bundle-cart-item__price-discounted">{{ discounted_money }}</span>
+        {%- if savings_cents > 0 -%}
+          <span class="bundle-cart-item__price-savings">
+            You save {{ savings_money }}
+          </span>
+        {%- endif -%}
+      {%- else -%}
+        <span class="bundle-cart-item__price-discounted">{{ regular_money }}</span>
+      {%- endif -%}
+    </div>
+
+    {%- if bundle_link != blank -%}
+      <a href="{{ bundle_link }}" class="bundle-cart-item__edit-link">Edit bundle</a>
+    {%- endif -%}
+  </td>
+
+  <td
+    class="bundle-cart-item__quantity-col cart-items__quantity"
+    role="cell"
+    headers="quantity"
+  >
+    <bundle-cart-row
+      data-bundle-ids="{{ bundle_ids | escape }}"
+      data-qty="{{ bundle_item.quantity }}"
+    >
+      <div class="bundle-cart-item__qty-controls">
+        <button
+          class="bundle-cart-item__qty-btn"
+          type="button"
+          aria-label="Decrease quantity"
+          on:click="/handleDecrement"
+        >−</button>
+
+        <input
+          class="bundle-cart-item__qty-input"
+          type="number"
+          min="0"
+          value="{{ bundle_item.quantity }}"
+          aria-label="Quantity"
+          ref="qtyInput"
+          on:change="/handleQtyChange"
+        >
+
+        <button
+          class="bundle-cart-item__qty-btn"
+          type="button"
+          aria-label="Increase quantity"
+          on:click="/handleIncrement"
+        >+</button>
+      </div>
+
+      <button
+        class="bundle-cart-item__remove"
+        type="button"
+        aria-label="Remove {{ bundle_title | escape }} from cart"
+        ref="removeBtn"
+        on:click="/handleRemove"
+      >
+        Remove
+      </button>
+    </bundle-cart-row>
+  </td>
+</tr>
+
+<script
+  src="{{ 'bundle-cart-item.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>

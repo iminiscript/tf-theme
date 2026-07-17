@@ -140,8 +140,22 @@
             </tr>
           </thead>
 
+          {%- assign rendered_bundles = '' -%}
           <tbody role="rowgroup">
             {% for item in cart.items %}
+              {%- liquid
+                assign bundle_ids_val = item.properties._bundle_ids
+                assign is_bundle_line = false
+                if item.properties._bundle_type == 'kit' and bundle_ids_val != blank
+                  assign is_bundle_line = true
+                endif
+              -%}
+              {%- if is_bundle_line -%}
+                {%- unless rendered_bundles contains bundle_ids_val -%}
+                  {%- assign rendered_bundles = rendered_bundles | append: bundle_ids_val | append: '|' -%}
+                  {%- render 'cart-bundle-item', bundle_item: item, cart: cart, context: context -%}
+                {%- endunless -%}
+              {%- else -%}
               <tr
                 id="CartItem-{{ item.key }}"
                 role="row"
@@ -406,10 +420,12 @@
                   {%- endif -%}
                 </td>
               </tr>
+              {%- endif -%}
             {% endfor %}
           </tbody>
         </table>
         {% for item in cart.items %}
+          {%- unless item.properties._bundle_type == 'kit' and item.properties._bundle_ids != blank -%}
           {%- liquid
             assign cart_disclosure_unique_id = 'page-' | append: item.index
             if context == 'drawer'
@@ -421,6 +437,7 @@
             unique_id: cart_disclosure_unique_id,
             mode: 'dialog'
           %}
+          {%- endunless -%}
         {% endfor %}
       </div>
     </form>

@@ -1,0 +1,81 @@
+{
+  "sections": {
+    "bundle-hero": {
+      "type": "bundle-hero",
+      "settings": {
+        "heading": "Build Your Bundle",
+        "show_steps": true,
+        "step_count": 3,
+        "show_starting_price": false,
+        "starting_price_label": "Bundles starting at",
+        "section_width": "page-width",
+        "padding-block-start": 40,
+        "padding-block-end": 20
+      }
+    },
+    "bundle-showcase-1": {
+      "type": "bundle-showcase",
+      "blocks": {
+        "picker-1": {
+          "type": "bundle-collection",
+          "settings": {}
+        }
+      },
+      "block_order": ["picker-1"],
+      "settings": {
+        "bundle_title": "1. Pick your top",
+        "show_variant_selectors": true,
+        "section_width": "page-width",
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    },
+    "bundle-showcase-2": {
+      "type": "bundle-showcase",
+      "blocks": {
+        "picker-2": {
+          "type": "bundle-collection",
+          "settings": {}
+        }
+      },
+      "block_order": ["picker-2"],
+      "settings": {
+        "bundle_title": "2. Pick your bottom",
+        "show_variant_selectors": true,
+        "section_width": "page-width",
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    },
+    "bundle-showcase-3": {
+      "type": "bundle-showcase",
+      "blocks": {
+        "picker-3": {
+          "type": "bundle-collection",
+          "settings": {}
+        },
+        "atc-1": {
+          "type": "bundle-add-to-cart",
+          "settings": {
+            "discount_percentage": 10,
+            "button_label": "Add bundle to cart"
+          }
+        }
+      },
+      "block_order": ["picker-3", "atc-1"],
+      "settings": {
+        "bundle_title": "3. Pick your accessory",
+        "show_variant_selectors": true,
+        "section_width": "page-width",
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    }
+  },
+  "order": [
+    "bundle-hero",
+    "bundle-showcase-1",
+    "bundle-showcase-2",
+    "bundle-showcase-3"
+  ]
+}

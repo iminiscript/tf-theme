@@ -1,0 +1,73 @@
+{%- liquid
+  assign bundle_image_url = ''
+  if block.settings.bundle_cart_image != blank
+    assign bundle_image_url = block.settings.bundle_cart_image | image_url: width: 400
+  endif
+-%}
+
+<bundle-add-to-cart-component
+  {{ block.shopify_attributes }}
+  class="bundle-atc"
+  data-discount-pct="{{ block.settings.discount_percentage }}"
+  data-button-label="{{ block.settings.button_label | escape }}"
+  data-bundle-image="{{ bundle_image_url | escape }}"
+  data-bundle-link="{{ block.settings.bundle_link | escape }}"
+>
+  <div class="bundle-atc__price" aria-live="polite" aria-atomic="true">
+    <s class="bundle-atc__price-regular" ref="priceRegular" style="display:none"></s>
+    <span class="bundle-atc__price-discounted" ref="priceDiscounted">—</span>
+    <span class="bundle-atc__price-savings" ref="priceSavings"></span>
+  </div>
+
+  <button
+    class="bundle-atc__button"
+    type="button"
+    ref="atcButton"
+    on:click="/handleAtcClick"
+    disabled
+  >
+    {{- block.settings.button_label | escape -}}
+  </button>
+
+  <p class="bundle-atc__notice">
+    This discount is display-only. Ensure a matching Shopify Automatic Discount or Shopify Function is active to apply the saving at checkout.
+  </p>
+</bundle-add-to-cart-component>
+
+{% schema %}
+{
+  "name": "Bundle add to cart",
+  "tag": null,
+  "limit": 1,
+  "settings": [
+    {
+      "type": "range",
+      "id": "discount_percentage",
+      "label": "Bundle discount (%)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 10,
+      "info": "IMPORTANT: This discount is display-only. To charge it at checkout you must enable a matching Shopify Automatic Discount or a Shopify Function. Keep this value in sync with your enforcement discount."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Add bundle to cart"
+    },
+    {
+      "type": "image_picker",
+      "id": "bundle_cart_image",
+      "label": "Bundle cart image",
+      "info": "Shown as the single image for the bundle row in the cart. Leave empty to use the first product's image."
+    },
+    {
+      "type": "url",
+      "id": "bundle_link",
+      "label": "Bundle edit link"
+    }
+  ]
+}
+{% endschema %}
