@@ -6,64 +6,45 @@
  *   <gwp-pdp-message>  — optional PDP "spend $X for your free gift" line.
  *
  * Key behaviors:
- *   • Intercepts window.fetch and XMLHttpRequest to catch all /cart/* writes
- *     and re-evaluate gift eligibility live (no page refresh).
- *   • Reconcile is protected by a mutex lock + state memoization to prevent
- *     infinite loops.
- *   • Transient zero-total carts (< 400 ms since last non-zero) are ignored
- *     to avoid removing the gift during brief async fetch gaps.
- *   • Threshold comparison is always in INTEGER CENTS.
- *   • The managed gift is identified by BOTH variant id AND _isGWP property —
- *     a shopper's own manual add of the same product is never touched.
+ *   • Listens to CartLinesUpdateEvent (Horizon's native cart event) via
+ *     StandardEvents.cartLinesUpdate so every mutation — qty change, add-to-cart,
+ *     remove — triggers the gift reconcile without any fetch/XHR patching.
+ *   • After adding/removing the gift, calls sectionRenderer.renderSection()
+ *     so the cart drawer/page re-renders and shows the updated gift row.
+ *     Without this re-render the gift exists in Shopify's cart but never
+ *     appears in the DOM.
+ *   • Shows a [data-processing] loading state on the bar (pulsing fill +
+ *     dimmed text) and cart-items-disabled on cart components while the
+ *     GWP mutation is in flight.
+ *   • Reconcile is protected by a mutex lock + state memoization.
+ *   • Transient zero-total guard ignores brief zero carts (< 400 ms since
+ *     last non-zero) to avoid removing the gift during async gaps.
+ *   • Threshold is always in INTEGER CENTS on the non-GWP subtotal.
+ *   • Gift identified by variant id AND _isGWP property — a shopper's own
+ *     manual add of the same product is never touched.
  *   • Gift quantity is always exactly 1.
- *
- * Network patching is guarded by window.__gwpFetchWrapped so it runs only
- * once per page even if the snippet is included multiple times.
  */
+
+import { StandardEvents } from '@shopify/events';
+import { sectionRenderer } from '@theme/section-renderer';
 
 // ---------------------------------------------------------------------------
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-/**
- * Sum final_line_price for all non-GWP items.
- * @param {Array} items - cart.items array from /cart.js
- * @returns {number} subtotal in cents
- */
 function nonGwpSubtotal(items) {
-  return items.reduce((sum, item) => {
-    return isGwpItem(item) ? sum : sum + item.final_line_price;
-  }, 0);
+  return items.reduce((sum, item) => (isGwpItem(item) ? sum : sum + item.final_line_price), 0);
 }
 
-/**
- * Return true if a cart item carries the _isGWP property.
- * @param {Object} item - single cart item from /cart.js
- * @returns {boolean}
- */
 function isGwpItem(item) {
   const v = (item.properties || {})._isGWP;
   return v === 'true' || v === true || v === '1' || v === 1;
 }
 
-/**
- * Find the managed gift line: matching variant id AND _isGWP property.
- * @param {Array} items
- * @param {number} variantId
- * @returns {Object|null}
- */
 function findGift(items, variantId) {
-  return items.find(
-    (item) => item.variant_id === variantId && isGwpItem(item)
-  ) || null;
+  return items.find((item) => item.variant_id === variantId && isGwpItem(item)) || null;
 }
 
-/**
- * Format an integer cents value as a money string.
- * Uses Shopify.formatMoney when available; falls back to simple $ formatter.
- * @param {number} cents
- * @returns {string}
- */
 function formatMoney(cents) {
   if (window.Shopify?.formatMoney && window.Shopify.money_format) {
     return window.Shopify.formatMoney(cents, window.Shopify.money_format);
@@ -71,75 +52,11 @@ function formatMoney(cents) {
   return '$' + (cents / 100).toFixed(2);
 }
 
-/**
- * Notify all GWP custom elements on the page that the cart has changed.
- */
-function notifyAll() {
-  document.querySelectorAll('gwp-progress-bar').forEach((el) => {
-    if (typeof el._evaluate === 'function') el._evaluate();
-  });
-  document.querySelectorAll('gwp-pdp-message').forEach((el) => {
-    if (typeof el._refresh === 'function') el._refresh();
-  });
-}
-
-/**
- * Patch window.fetch to intercept cart writes. Runs once per page.
- */
-function patchFetch() {
-  const original = window.fetch;
-  const cartPaths = ['/cart/add', '/cart/change', '/cart/update', '/cart/clear'];
-
-  window.fetch = async function (...args) {
-    const response = await original.apply(this, args);
-    try {
-      const url = typeof args[0] === 'string' ? args[0] : (args[0]?.url ?? '');
-      const method = ((args[1]?.method) || 'GET').toUpperCase();
-      if (method === 'POST' && cartPaths.some((p) => url.includes(p))) {
-        if (response.ok) {
-          notifyAll();
-        }
-      }
-    } catch (_) { /* silent — never break fetch */ }
-    return response;
-  };
-}
-
-/**
- * Patch XMLHttpRequest.prototype to intercept cart writes. Runs once per page.
- */
-function patchXhr() {
-  const cartPaths = ['/cart/add', '/cart/change', '/cart/update', '/cart/clear'];
-  const origOpen = XMLHttpRequest.prototype.open;
-  const origSend = XMLHttpRequest.prototype.send;
-
-  XMLHttpRequest.prototype.open = function (method, url, ...rest) {
-    this.__gwpMethod = (method || '').toUpperCase();
-    this.__gwpUrl = url || '';
-    return origOpen.apply(this, [method, url, ...rest]);
-  };
-
-  XMLHttpRequest.prototype.send = function (...args) {
-    this.addEventListener('load', () => {
-      if (
-        this.__gwpMethod === 'POST' &&
-        this.status >= 200 &&
-        this.status < 300 &&
-        cartPaths.some((p) => this.__gwpUrl.includes(p))
-      ) {
-        notifyAll();
-      }
-    }, { once: true });
-    return origSend.apply(this, args);
-  };
-}
-
 // ---------------------------------------------------------------------------
 // GwpProgressBar — cart drawer + cart page
 // ---------------------------------------------------------------------------
 
 class GwpProgressBar extends HTMLElement {
-  // Class field initializers (ES2022 — supported by all modern browsers)
   _lock = false;
   _memo = null;
   _lastNonZeroTotal = 0;
@@ -147,33 +64,24 @@ class GwpProgressBar extends HTMLElement {
   _abortController = null;
 
   connectedCallback() {
-    // Read data attributes set by Liquid
     this._variantId = parseInt(this.dataset.variantId, 10);
     this._threshold = parseInt(this.dataset.threshold, 10);
 
-    // Gather role-hooked elements
     this._fill = this.querySelector('[data-gwp="fill"]');
     this._amountEl = this.querySelector('[data-gwp="amount"]');
     this._nextText = this.querySelector('[data-gwp="nextText"]');
     this._successMsg = this.querySelector('[data-gwp="successMessage"]');
 
-    // AbortController cleans up listeners when the element leaves the DOM
     this._abortController = new AbortController();
     const { signal } = this._abortController;
 
-    document.addEventListener('cart:update', () => this._evaluate(), { signal });
+    // Horizon's native cart event — fires on every mutation (qty change, add, remove)
+    document.addEventListener(StandardEvents.cartLinesUpdate, this._onCartUpdate, { signal });
     document.addEventListener('shopify:section:load', () => this._evaluate(), { signal });
 
-    // Paint initial state immediately from Liquid-computed subtotal (no flash)
+    // Paint initial state immediately from Liquid-computed subtotal (avoids flash)
     const initialSubtotal = parseInt(this.dataset.subtotal, 10) || 0;
     this._paintBar(initialSubtotal);
-
-    // Patch network calls once per page
-    if (!window.__gwpFetchWrapped) {
-      window.__gwpFetchWrapped = true;
-      patchFetch();
-      patchXhr();
-    }
 
     // Full reconcile on load (handles returning shopper already over threshold)
     this._evaluate();
@@ -183,9 +91,18 @@ class GwpProgressBar extends HTMLElement {
     this._abortController?.abort();
   }
 
+  // Wait for Horizon's mutation promise to resolve, then evaluate.
+  // The promise resolves after the cart change is persisted and Horizon has
+  // already morphed the section — so the cart DOM is stable when we run.
+  _onCartUpdate = (event) => {
+    if (this._lock) return;
+    event.promise?.then(() => this._evaluate()).catch(() => {});
+  };
+
   // -------------------------------------------------------------------------
   // Core reconcile — mutex-guarded, state-memoized
   // -------------------------------------------------------------------------
+
   async _evaluate() {
     if (this._lock) return;
 
@@ -199,7 +116,7 @@ class GwpProgressBar extends HTMLElement {
 
     const total = cart.total_price;
 
-    // Ignore transient zero totals (< 400 ms since last non-zero cart total)
+    // Ignore transient zero totals during brief async gaps
     if (total === 0 && this._lastNonZeroTotal > 0) {
       if (Date.now() - this._lastNonZeroAt < 400) return;
     }
@@ -208,70 +125,97 @@ class GwpProgressBar extends HTMLElement {
       this._lastNonZeroAt = Date.now();
     }
 
-    // Compute non-GWP subtotal (integer cents)
     const subtotal = nonGwpSubtotal(cart.items);
     const meets = this._threshold > 0 && subtotal >= this._threshold;
     const gift = findGift(cart.items, this._variantId);
     const has = !!gift;
     const qty = gift ? gift.quantity : 0;
 
-    // State memoization — skip work if nothing changed
-    const stateKey = JSON.stringify({ meets, has, qty, total: subtotal });
-    const changed = stateKey !== this._memo;
-    this._memo = stateKey;
-
-    // Always paint the bar with latest subtotal (handles partial progress)
+    // Always paint bar and lock gift rows first (visual update, no API call)
     this._paintBar(subtotal);
-    // Mark GWP line items as locked in the DOM
     this._lockGiftLines(cart.items);
 
-    if (!changed) return;
+    // State memoization — skip cart mutation if nothing changed
+    const stateKey = JSON.stringify({ meets, has, qty, total: subtotal });
+    if (stateKey === this._memo) return;
+    this._memo = stateKey;
 
-    // Reconcile cart via mutex
+    // Nothing to reconcile
+    if (meets && has && qty === 1) return;
+    if (!meets && !has) return;
+
+    // Perform cart mutation under the mutex lock with a loading state
     this._lock = true;
+    this._setProcessing(true);
+
     try {
       if (meets && !has) {
-        // Add gift (quantity hardcoded to 1; idempotent: only when absent)
         await this._addGift();
       } else if (!meets && has) {
-        // Remove gift when subtotal drops below threshold
         await this._removeGift(gift);
       } else if (meets && has && qty !== 1) {
-        // Correct quantity if shopper somehow changed it to ≠ 1
         await this._setGiftQty(gift, 1);
       }
+
+      // Re-render cart sections so the gift row appears/disappears in the DOM.
+      // Without this step the gift is in Shopify's cart but the drawer never updates.
+      await this._rerenderCartSections();
     } finally {
       this._lock = false;
+      this._setProcessing(false);
     }
+  }
+
+  // -------------------------------------------------------------------------
+  // Loading state — visible feedback while GWP mutation is in flight
+  // -------------------------------------------------------------------------
+
+  _setProcessing(active) {
+    // Adds [data-processing] → CSS pulses the bar fill and dims text
+    this.toggleAttribute('data-processing', active);
+    // cart-items-disabled → pointer-events:none on cart item rows (Horizon-native class)
+    document.querySelectorAll('cart-items-component').forEach((el) => {
+      el.classList.toggle('cart-items-disabled', active);
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Section re-render after GWP mutation
+  // -------------------------------------------------------------------------
+
+  async _rerenderCartSections() {
+    const sections = new Map();
+    document.querySelectorAll('cart-items-component[data-section-id]').forEach((el) => {
+      const id = el.dataset.sectionId;
+      if (!sections.has(id)) {
+        // Drawer uses hydration mode to preserve open state; page uses full
+        sections.set(id, { isDrawer: 'drawer' in el.dataset });
+      }
+    });
+    if (!sections.size) return;
+    await Promise.all(
+      [...sections.entries()].map(([id, { isDrawer }]) =>
+        sectionRenderer
+          .renderSection(id, { cache: false, mode: isDrawer ? 'hydration' : 'full' })
+          .catch(() => {})
+      )
+    );
   }
 
   // -------------------------------------------------------------------------
   // Cart API
   // -------------------------------------------------------------------------
 
-  /**
-   * Add the gift with quantity:1 and _isGWP:'true' property.
-   */
   async _addGift() {
     await fetch('/cart/add.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        items: [
-          {
-            id: this._variantId,
-            quantity: 1,
-            properties: { _isGWP: 'true' },
-          },
-        ],
+        items: [{ id: this._variantId, quantity: 1, properties: { _isGWP: 'true' } }],
       }),
     });
   }
 
-  /**
-   * Remove the gift line (set quantity to 0).
-   * @param {Object} gift - cart item object from /cart.js
-   */
   async _removeGift(gift) {
     await fetch('/cart/change.js', {
       method: 'POST',
@@ -280,11 +224,6 @@ class GwpProgressBar extends HTMLElement {
     });
   }
 
-  /**
-   * Force the gift quantity back to 1.
-   * @param {Object} gift - cart item object from /cart.js
-   * @param {number} qty  - desired quantity (always 1)
-   */
   async _setGiftQty(gift, qty) {
     await fetch('/cart/change.js', {
       method: 'POST',
@@ -297,62 +236,30 @@ class GwpProgressBar extends HTMLElement {
   // UI updates
   // -------------------------------------------------------------------------
 
-  /**
-   * Update the progress bar fill and messaging based on current subtotal.
-   * Fill width is set exclusively via inline style — never via CSS.
-   * @param {number} subtotal - non-GWP subtotal in cents
-   */
   _paintBar(subtotal) {
     if (!this._fill) return;
-
-    const pct =
-      this._threshold > 0
-        ? Math.min(100, (subtotal / this._threshold) * 100)
-        : 0;
-
-    // Fill width set by JS only (gwp.css gives width:0 baseline + transition)
+    const pct = this._threshold > 0 ? Math.min(100, (subtotal / this._threshold) * 100) : 0;
     this._fill.style.width = pct + '%';
 
     const meets = this._threshold > 0 && subtotal >= this._threshold;
     const remaining = Math.max(0, this._threshold - subtotal);
 
-    // Update the amount span inside the progress message
-    if (this._amountEl) {
-      this._amountEl.textContent = formatMoney(remaining);
-    }
-
-    // Toggle progress message vs success message
+    if (this._amountEl) this._amountEl.textContent = formatMoney(remaining);
     if (this._nextText) {
-      meets
-        ? this._nextText.setAttribute('data-hidden', '')
-        : this._nextText.removeAttribute('data-hidden');
+      meets ? this._nextText.setAttribute('data-hidden', '') : this._nextText.removeAttribute('data-hidden');
     }
     if (this._successMsg) {
-      meets
-        ? this._successMsg.setAttribute('data-visible', '')
-        : this._successMsg.removeAttribute('data-visible');
+      meets ? this._successMsg.setAttribute('data-visible', '') : this._successMsg.removeAttribute('data-visible');
     }
   }
 
-  /**
-   * Add data-is-gwp='true' to cart line item DOM rows for GWP items,
-   * so gwp.css can hide their quantity steppers and remove buttons.
-   * @param {Array} items - cart.items from /cart.js
-   */
+  // Mark GWP cart rows with data-is-gwp='true' so gwp.css can hide their controls.
+  // Uses [data-key] confirmed from snippets/cart-products.liquid (<tr data-key="{{ item.key }}">)
   _lockGiftLines(items) {
     items.forEach((item) => {
       if (!isGwpItem(item)) return;
-      const lineKey = item.key;
-      // Try common Horizon cart row selectors
-      const selectors = [
-        `[data-line-item-key="${lineKey}"]`,
-        `[data-cart-item-key="${lineKey}"]`,
-        `[data-key="${lineKey}"]`,
-      ];
-      selectors.forEach((sel) => {
-        document.querySelectorAll(sel).forEach((el) => {
-          el.setAttribute('data-is-gwp', 'true');
-        });
+      document.querySelectorAll(`[data-key="${item.key}"]`).forEach((el) => {
+        el.setAttribute('data-is-gwp', 'true');
       });
     });
   }
@@ -373,7 +280,8 @@ class GwpPdpMessage extends HTMLElement {
     this._abortController = new AbortController();
     const { signal } = this._abortController;
 
-    document.addEventListener('cart:update', () => this._refresh(), { signal });
+    // Horizon fires CartLinesUpdateEvent after add-to-cart on PDP
+    document.addEventListener(StandardEvents.cartLinesUpdate, this._onCartUpdate, { signal });
 
     this._refresh();
   }
@@ -382,9 +290,10 @@ class GwpPdpMessage extends HTMLElement {
     this._abortController?.abort();
   }
 
-  /**
-   * Fetch current cart and update the PDP message with remaining amount.
-   */
+  _onCartUpdate = (event) => {
+    event.promise?.then(() => this._refresh()).catch(() => {});
+  };
+
   async _refresh() {
     let cart;
     try {
@@ -398,21 +307,15 @@ class GwpPdpMessage extends HTMLElement {
     const remaining = Math.max(0, this._threshold - subtotal);
     const meets = this._threshold > 0 && subtotal >= this._threshold;
 
-    if (this._amountEl) {
-      this._amountEl.textContent = formatMoney(remaining);
-    }
-
-    // Hide the message once the threshold is met
+    if (this._amountEl) this._amountEl.textContent = formatMoney(remaining);
     if (this._msgEl) {
-      meets
-        ? this._msgEl.setAttribute('hidden', '')
-        : this._msgEl.removeAttribute('hidden');
+      meets ? this._msgEl.setAttribute('hidden', '') : this._msgEl.removeAttribute('hidden');
     }
   }
 }
 
 // ---------------------------------------------------------------------------
-// Register custom elements (guarded against double-registration)
+// Register custom elements
 // ---------------------------------------------------------------------------
 
 if (!customElements.get('gwp-progress-bar')) {

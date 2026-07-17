@@ -81,6 +81,25 @@ gwp-pdp-message {
 }
 
 /* -------------------------------------------------------------------------
+ * Processing state — pulsing bar fill + dimmed text while GWP mutation
+ * is in flight (data-processing set by gwp.js _setProcessing()).
+ * ---------------------------------------------------------------------- */
+gwp-progress-bar[data-processing] .gwp__fill {
+  animation: gwp-pulse 0.9s ease-in-out infinite;
+}
+
+gwp-progress-bar[data-processing] .gwp__message,
+gwp-progress-bar[data-processing] .gwp__success {
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+@keyframes gwp-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* -------------------------------------------------------------------------
  * "Free gift" badge — shown inside the locked gift line in the cart
  * ---------------------------------------------------------------------- */
 .gwp__gift-badge {
@@ -95,19 +114,18 @@ gwp-pdp-message {
 }
 
 /* -------------------------------------------------------------------------
- * Locked gift line — hide quantity steppers and remove buttons.
- * Applied via [data-is-gwp='true'] set by gwp.js on the cart row element.
+ * Locked gift line — hide quantity stepper and remove button.
+ * Applied via [data-is-gwp='true'] set by gwp.js on the cart row element
+ * (the <tr data-key="..."> row in snippets/cart-products.liquid).
+ *
+ * Horizon selectors confirmed from snippets/cart-products.liquid:
+ *   quantity-selector  — custom element rendered by {% render 'quantity-selector' %}
+ *   .cart-items__quantity-controls — wrapper div around the stepper
+ *   .cart-items__remove — the remove <button>
  * ---------------------------------------------------------------------- */
-[data-is-gwp='true'] quantity-input,
-[data-is-gwp='true'] .quantity,
-[data-is-gwp='true'] .quantity-input,
-[data-is-gwp='true'] .cart-items__quantity,
-[data-is-gwp='true'] .cart-quantity,
-[data-is-gwp='true'] .cart-items__remove,
-[data-is-gwp='true'] [data-remove-line],
-[data-is-gwp='true'] [data-remove-item],
-[data-is-gwp='true'] .remove-item,
-[data-is-gwp='true'] .cart-remove-button {
+[data-is-gwp='true'] quantity-selector,
+[data-is-gwp='true'] .cart-items__quantity-controls,
+[data-is-gwp='true'] .cart-items__remove {
   display: none !important; /* intentional: must override any theme specificity */
 }
 
