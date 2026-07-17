@@ -1,0 +1,110 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "bundle-hero": {
+      "type": "bundle-hero",
+      "settings": {
+        "heading": "Build Your Bundle",
+        "subheading": "",
+        "show_steps": true,
+        "step_count": 3,
+        "show_starting_price": false,
+        "starting_price_label": "Bundles starting at",
+        "section_width": "page-width",
+        "padding-block-start": 40,
+        "padding-block-end": 20
+      }
+    },
+    "bundle-showcase-1": {
+      "type": "bundle-showcase",
+      "blocks": {
+        "picker-1": {
+          "type": "bundle-collection",
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "picker-1"
+      ],
+      "settings": {
+        "bundle_title": "1. Pick your top",
+        "collection": "bundle-1",
+        "default_product": "the-collection-snowboard-liquid",
+        "show_variant_selectors": true,
+        "section_width": "page-width",
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    },
+    "bundle-showcase-2": {
+      "type": "bundle-showcase",
+      "blocks": {
+        "picker-2": {
+          "type": "bundle-collection",
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "picker-2"
+      ],
+      "settings": {
+        "bundle_title": "2. Pick your bottom",
+        "collection": "bundle-2",
+        "default_product": "the-multi-managed-snowboard",
+        "show_variant_selectors": true,
+        "section_width": "page-width",
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    },
+    "bundle-showcase-3": {
+      "type": "bundle-showcase",
+      "blocks": {
+        "picker-3": {
+          "type": "bundle-collection",
+          "settings": {},
+          "blocks": {}
+        },
+        "atc-1": {
+          "type": "bundle-add-to-cart",
+          "settings": {
+            "discount_percentage": 10,
+            "button_label": "Add bundle to cart",
+            "bundle_cart_image": "shopify://shop_images/wax-special.png",
+            "bundle_link": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "picker-3",
+        "atc-1"
+      ],
+      "settings": {
+        "bundle_title": "3. Pick your accessory",
+        "collection": "bundle-1",
+        "default_product": "the-collection-snowboard-liquid",
+        "show_variant_selectors": true,
+        "section_width": "page-width",
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    }
+  },
+  "order": [
+    "bundle-hero",
+    "bundle-showcase-1",
+    "bundle-showcase-2",
+    "bundle-showcase-3"
+  ]
+}
