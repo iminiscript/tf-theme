@@ -1,0 +1,110 @@
+{%- comment -%}
+  Renders the GWP (gift-with-purchase) progress bar.
+  Guarded by settings.enable_gwp — renders nothing when the feature is off.
+  Loads gwp.css and gwp.js only when rendered (never globally).
+{%- endcomment -%}
+
+{%- if settings.enable_gwp -%}
+
+{%- liquid
+  comment
+    Resolve the gift variant id (required for auto-add / remove in JS).
+  endcomment
+  if settings.gwp_product != blank
+    assign gwp_variant_id = settings.gwp_product.selected_or_first_available_variant.id
+    unless gwp_variant_id
+      assign gwp_variant_id = settings.gwp_product.variants.first.id
+    endunless
+  else
+    assign gwp_variant_id = ''
+  endif
+
+  comment
+    Threshold in integer cents (settings value is in dollars).
+  endcomment
+  assign gwp_threshold_cents = settings.gwp_threshold | default: 0 | times: 100 | round
+
+  comment
+    Compute non-GWP subtotal in cents for the initial server-side render
+    (flash-free first paint — JS takes over after hydration).
+  endcomment
+  assign non_gwp_subtotal = 0
+  for item in cart.items
+    assign item_is_gwp = false
+    assign item_gwp_prop = item.properties['_isGWP']
+    if item_gwp_prop == 'true'
+      assign item_is_gwp = true
+    endif
+    unless item_is_gwp
+      assign non_gwp_subtotal = non_gwp_subtotal | plus: item.final_line_price
+    endunless
+  endfor
+
+  comment
+    Initial fill percentage (0–100) for the server-side render.
+  endcomment
+  if gwp_threshold_cents > 0
+    assign gwp_progress_pct = non_gwp_subtotal | times: 100.0 | divided_by: gwp_threshold_cents | floor
+    if gwp_progress_pct > 100
+      assign gwp_progress_pct = 100
+    endif
+  else
+    assign gwp_progress_pct = 0
+  endif
+
+  comment
+    Initial unlocked state for server-side class/attribute.
+  endcomment
+  assign gwp_unlocked = false
+  if non_gwp_subtotal >= gwp_threshold_cents and gwp_threshold_cents > 0
+    assign gwp_unlocked = true
+  endif
+-%}
+
+{{- 'gwp.css' | asset_url | stylesheet_tag -}}
+<script type="module" src="{{ 'gwp.js' | asset_url }}"></script>
+
+<gwp-progress-bar
+  class="gwp"
+  data-threshold="{{ gwp_threshold_cents }}"
+  data-variant-id="{{ gwp_variant_id }}"
+  data-money-format="{{ shop.money_format }}"
+  data-currency="{{ cart.currency.iso_code }}"
+  {%- if gwp_unlocked %} data-unlocked{%- endif %}
+  style="
+    --gwp-bg: {{ settings.gwp_bg_color | default: 'transparent' }};
+    --gwp-track: {{ settings.gwp_track_color | default: '#e0e0e0' }};
+    --gwp-fill: {{ settings.gwp_fill_color | default: '#000000' }};
+    --gwp-bar-h: {{ settings.gwp_bar_height | default: 8 }}px;
+    --gwp-bar-r: {{ settings.gwp_bar_radius | default: 20 }}px;
+    --gwp-title-size: {{ settings.gwp_title_size | default: 16 }}px;
+    --gwp-title-color: {{ settings.gwp_title_color | default: '#000000' }};
+    --gwp-text-size: {{ settings.gwp_text_size | default: 13 }}px;
+    --gwp-text-color: {{ settings.gwp_text_color | default: '#000000' }};
+    --gwp-pad: {{ settings.gwp_padding | default: 16 }}px;
+  "
+>
+  {%- if settings.gwp_title != blank -%}
+    <p class="gwp__title">{{ settings.gwp_title }}</p>
+  {%- endif -%}
+
+  <div class="gwp__track">
+    <div
+      class="gwp__fill"
+      data-gwp="fill"
+      style="width: {{ gwp_progress_pct }}%"
+    ></div>
+  </div>
+
+  <p class="gwp__message" data-gwp="nextText">
+    {{- settings.gwp_progress_prefix | default: "You're" -}}
+    <span data-gwp="amount"></span>
+    {{- settings.gwp_progress_text | default: 'away from your free gift' -}}
+  </p>
+
+  <p class="gwp__success" data-gwp="successMessage">
+    {{- settings.gwp_success_text | default: "You've unlocked your free gift!" -}}
+  </p>
+</gwp-progress-bar>
+
+{%- endif -%}

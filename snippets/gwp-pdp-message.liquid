@@ -1,0 +1,47 @@
+{%- comment -%}
+  Optional PDP spend-goal message.
+  Shows "spend X more for your free gift" on product pages.
+  Display-only — no auto-add logic. That is handled by gwp-progress-bar in the cart.
+  Guarded by settings.enable_gwp AND settings.enable_gwp_pdp.
+  Loads gwp.css and gwp.js (module deduplication prevents double execution).
+{%- endcomment -%}
+
+{%- if settings.enable_gwp and settings.enable_gwp_pdp -%}
+
+{%- liquid
+  if settings.gwp_product != blank
+    assign gwp_variant_id = settings.gwp_product.selected_or_first_available_variant.id
+    unless gwp_variant_id
+      assign gwp_variant_id = settings.gwp_product.variants.first.id
+    endunless
+  else
+    assign gwp_variant_id = ''
+  endif
+
+  assign gwp_threshold_cents = settings.gwp_threshold | default: 0 | times: 100 | round
+-%}
+
+{{- 'gwp.css' | asset_url | stylesheet_tag -}}
+<script type="module" src="{{ 'gwp.js' | asset_url }}"></script>
+
+<gwp-pdp-message
+  data-threshold="{{ gwp_threshold_cents }}"
+  data-variant-id="{{ gwp_variant_id }}"
+  data-money-format="{{ shop.money_format }}"
+  data-currency="{{ cart.currency.iso_code }}"
+  style="
+    --gwp-text-size: {{ settings.gwp_text_size | default: 13 }}px;
+    --gwp-text-color: {{ settings.gwp_text_color | default: '#000000' }};
+  "
+>
+  <p class="gwp-pdp__message">
+    {{- settings.gwp_progress_prefix | default: "You're" -}}
+    <span data-gwp-pdp="amount"></span>
+    {{- settings.gwp_progress_text | default: 'away from your free gift' -}}
+  </p>
+  <p class="gwp-pdp__success" data-gwp-pdp="successMessage">
+    {{- settings.gwp_success_text | default: "You've unlocked your free gift!" -}}
+  </p>
+</gwp-pdp-message>
+
+{%- endif -%}

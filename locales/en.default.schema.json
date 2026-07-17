@@ -163,7 +163,9 @@
     "disclosures": "Disclosures",
     "disclosures_metafield_content": "Required safety warnings and regulatory disclosures for this product.",
     "app_required_for_ratings": "An app is required for product ratings. [Learn more](https://help.shopify.com/manual/apps)",
-    "navigation": "Navigation"
+    "navigation": "Navigation",
+    "gwp_behavior": "Behaviour",
+    "gwp_appearance": "Appearance"
   },
   "html_defaults": {
     "join_our_email_list": "<h2>Join our email list</h2>",
@@ -418,7 +420,8 @@
     "view_all_button": "View all",
     "disclosures": "Disclosures",
     "pills": "Pills",
-    "comparison_slider": "Comparison slider"
+    "comparison_slider": "Comparison slider",
+    "gwp": "Gift with purchase"
   },
   "options": {
     "above_carousel": "Above carousel",
@@ -1184,7 +1187,25 @@
     "top_row_background": "Top row background",
     "top_row_text": "Top row text",
     "bottom_row_background": "Bottom row background",
-    "bottom_row_text": "Bottom row text"
+    "bottom_row_text": "Bottom row text",
+    "enable_gwp": "Enable gift with purchase",
+    "enable_gwp_pdp": "Show PDP message",
+    "gwp_product": "Gift product",
+    "gwp_threshold": "Spend threshold (dollars)",
+    "gwp_progress_prefix": "Progress prefix text",
+    "gwp_progress_text": "Progress suffix text",
+    "gwp_success_text": "Success message",
+    "gwp_title": "Bar title",
+    "gwp_title_size": "Title font size",
+    "gwp_title_color": "Title colour",
+    "gwp_text_size": "Message font size",
+    "gwp_text_color": "Message colour",
+    "gwp_bg_color": "Background colour",
+    "gwp_track_color": "Track colour",
+    "gwp_fill_color": "Fill colour",
+    "gwp_bar_height": "Bar height",
+    "gwp_bar_radius": "Bar corner radius",
+    "gwp_padding": "Bar padding"
   },
   "text_defaults": {
     "accordion_heading": "Accordion heading",
