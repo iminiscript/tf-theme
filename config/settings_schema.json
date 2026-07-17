@@ -1557,5 +1557,153 @@
         "info": "t:settings_schema.cart.settings.cart_drawer.collection.info"
       }
     ]
+  },
+  {
+    "name": "Gift with purchase",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Enable"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_gwp",
+        "label": "Enable gift with purchase",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_gwp_pdp",
+        "label": "Show message on product pages",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Gift product"
+      },
+      {
+        "type": "product",
+        "id": "gwp_product",
+        "label": "Gift product"
+      },
+      {
+        "type": "number",
+        "id": "gwp_threshold",
+        "label": "Spend threshold (dollars)",
+        "default": 50
+      },
+      {
+        "type": "header",
+        "content": "Messaging"
+      },
+      {
+        "type": "text",
+        "id": "gwp_progress_prefix",
+        "label": "Progress message prefix",
+        "default": "You are"
+      },
+      {
+        "type": "text",
+        "id": "gwp_progress_text",
+        "label": "Progress message suffix",
+        "default": "away from your free gift"
+      },
+      {
+        "type": "text",
+        "id": "gwp_success_text",
+        "label": "Success message",
+        "default": "You have unlocked your free gift!"
+      },
+      {
+        "type": "header",
+        "content": "Appearance"
+      },
+      {
+        "type": "text",
+        "id": "gwp_title",
+        "label": "Bar title",
+        "default": "Free gift"
+      },
+      {
+        "type": "range",
+        "id": "gwp_title_size",
+        "label": "Title font size",
+        "min": 10,
+        "max": 28,
+        "step": 2,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "color",
+        "id": "gwp_title_color",
+        "label": "Title color",
+        "default": "#121212"
+      },
+      {
+        "type": "range",
+        "id": "gwp_text_size",
+        "label": "Message font size",
+        "min": 10,
+        "max": 22,
+        "step": 2,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "color",
+        "id": "gwp_text_color",
+        "label": "Message color",
+        "default": "#121212"
+      },
+      {
+        "type": "color",
+        "id": "gwp_bg_color",
+        "label": "Background color",
+        "default": "#F5F5F5"
+      },
+      {
+        "type": "color",
+        "id": "gwp_track_color",
+        "label": "Bar track color",
+        "default": "#DDDDDD"
+      },
+      {
+        "type": "color",
+        "id": "gwp_fill_color",
+        "label": "Bar fill color",
+        "default": "#121212"
+      },
+      {
+        "type": "range",
+        "id": "gwp_bar_height",
+        "label": "Bar height",
+        "min": 4,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 8
+      },
+      {
+        "type": "range",
+        "id": "gwp_bar_radius",
+        "label": "Bar corner radius",
+        "min": 0,
+        "max": 50,
+        "step": 2,
+        "unit": "px",
+        "default": 50
+      },
+      {
+        "type": "range",
+        "id": "gwp_padding",
+        "label": "Bar padding",
+        "min": 0,
+        "max": 40,
+        "step": 4,
+        "unit": "px",
+        "default": 12
+      }
+    ]
   }
 ]

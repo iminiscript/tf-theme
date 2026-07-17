@@ -1,0 +1,63 @@
+/* GWP Progress Bar — neutral base styles.
+   All visual tokens are injected as inline CSS custom properties on the
+   gwp-progress-bar element by gwp-progress-bar.liquid. This file is
+   intentionally free of hardcoded values so it works across themes. */
+
+gwp-progress-bar {
+  display: block;
+  background: var(--gwp-bg, transparent);
+  padding: var(--gwp-pad, 12px);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.gwp__title {
+  display: block;
+  font-size: var(--gwp-title-size, 16px);
+  color: var(--gwp-title-color, currentColor);
+  margin-block-start: 0;
+  margin-block-end: 0.5em;
+  font-weight: 600;
+}
+
+.gwp__track {
+  height: var(--gwp-bar-h, 8px);
+  border-radius: var(--gwp-bar-r, 999px);
+  background: var(--gwp-track, rgba(0, 0, 0, 0.1));
+  overflow: hidden;
+}
+
+.gwp__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gwp-fill, currentColor);
+  width: 0;
+  transition: width 0.3s ease;
+}
+
+.gwp__message {
+  display: block;
+  font-size: var(--gwp-text-size, 13px);
+  color: var(--gwp-text-color, currentColor);
+  margin-block-start: 0.5em;
+  margin-block-end: 0;
+}
+
+.gwp__success {
+  display: block;
+  font-size: var(--gwp-text-size, 13px);
+  color: var(--gwp-text-color, currentColor);
+  margin-block-start: 0.5em;
+  margin-block-end: 0;
+}
+
+/* PDP mirror message */
+gwp-pdp-message {
+  display: block;
+}
+
+.gwp-pdp-message__text {
+  font-size: var(--gwp-text-size, 13px);
+  color: var(--gwp-text-color, currentColor);
+  margin: 0;
+}

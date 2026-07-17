@@ -1,0 +1,73 @@
+{%- if settings.enable_gwp and settings.enable_gwp_pdp -%}
+  {%- liquid
+    comment
+      Compute non-GWP cart subtotal in Liquid for correct first paint.
+    endcomment
+    assign gwp_pdp_subtotal_cents = 0
+    for item in cart.items
+      assign is_gwp_item = false
+      if item.properties._isGWP == 'true' or item.properties._isGWP == '1'
+        assign is_gwp_item = true
+      endif
+      unless is_gwp_item
+        assign gwp_pdp_subtotal_cents = gwp_pdp_subtotal_cents | plus: item.final_line_price
+      endunless
+    endfor
+
+    assign gwp_pdp_threshold_cents = settings.gwp_threshold | times: 100 | round
+
+    assign gwp_pdp_variant_id = 0
+    if settings.gwp_product != blank
+      if settings.gwp_product.first_available_variant != blank
+        assign gwp_pdp_variant_id = settings.gwp_product.first_available_variant.id
+      elsif settings.gwp_product.variants.first != blank
+        assign gwp_pdp_variant_id = settings.gwp_product.variants.first.id
+      endif
+    endif
+
+    assign gwp_pdp_meets = false
+    if gwp_pdp_subtotal_cents >= gwp_pdp_threshold_cents and gwp_pdp_threshold_cents > 0
+      assign gwp_pdp_meets = true
+    endif
+
+    assign gwp_pdp_remaining_cents = gwp_pdp_threshold_cents | minus: gwp_pdp_subtotal_cents
+    if gwp_pdp_remaining_cents < 0
+      assign gwp_pdp_remaining_cents = 0
+    endif
+  -%}
+
+  <gwp-pdp-message
+    data-gwp-threshold="{{ gwp_pdp_threshold_cents }}"
+    data-gwp-subtotal="{{ gwp_pdp_subtotal_cents }}"
+    data-gwp-variant-id="{{ gwp_pdp_variant_id }}"
+    style="
+      --gwp-text-size: {{ settings.gwp_text_size }}px;
+      --gwp-text-color: {{ settings.gwp_text_color }};
+    "
+  >
+    <p
+      class="gwp-pdp-message__text"
+      data-gwp="pdpMessage"
+      {% if gwp_pdp_meets %}style="display: none;"{% endif %}
+    >
+      {{- settings.gwp_progress_prefix -}}
+      <span data-gwp="amount">{{ gwp_pdp_remaining_cents | money }}</span>
+      {{- settings.gwp_progress_text -}}
+    </p>
+    <p
+      class="gwp-pdp-message__text"
+      data-gwp="pdpSuccess"
+      {% unless gwp_pdp_meets %}style="display: none;"{% endunless %}
+    >
+      {{ settings.gwp_success_text }}
+    </p>
+  </gwp-pdp-message>
+
+  {%- comment -%} Load gwp.css and gwp.js once per page. {%- endcomment -%}
+  {%- unless content_for_header contains 'gwp.css' -%}
+    <link rel="stylesheet" href="{{ 'gwp.css' | asset_url }}">
+  {%- endunless -%}
+  {%- unless content_for_header contains 'gwp.js' -%}
+    <script type="module" src="{{ 'gwp.js' | asset_url }}"></script>
+  {%- endunless -%}
+{%- endif -%}

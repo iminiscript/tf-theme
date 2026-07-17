@@ -1,0 +1,118 @@
+{%- if settings.enable_gwp -%}
+  {%- liquid
+    comment
+      Compute non-GWP subtotal in Liquid for correct first paint (no flash).
+      We sum final_line_price for every item whose _isGWP property is not 'true'.
+    endcomment
+    assign gwp_subtotal_cents = 0
+    for item in cart.items
+      assign is_gwp_item = false
+      if item.properties._isGWP == 'true' or item.properties._isGWP == '1'
+        assign is_gwp_item = true
+      endif
+      unless is_gwp_item
+        assign gwp_subtotal_cents = gwp_subtotal_cents | plus: item.final_line_price
+      endunless
+    endfor
+
+    assign gwp_threshold_cents = settings.gwp_threshold | times: 100 | round
+
+    comment
+      Resolve gift variant id — prefer first_available_variant, fallback to variants.first.
+    endcomment
+    assign gwp_variant_id = 0
+    if settings.gwp_product != blank
+      if settings.gwp_product.first_available_variant != blank
+        assign gwp_variant_id = settings.gwp_product.first_available_variant.id
+      elsif settings.gwp_product.variants.first != blank
+        assign gwp_variant_id = settings.gwp_product.variants.first.id
+      endif
+    endif
+
+    comment
+      Compute initial fill percentage for first paint.
+    endcomment
+    assign gwp_pct = 0
+    if gwp_threshold_cents > 0
+      assign gwp_pct_raw = gwp_subtotal_cents | times: 100.0 | divided_by: gwp_threshold_cents
+      if gwp_pct_raw > 100
+        assign gwp_pct = 100
+      else
+        assign gwp_pct = gwp_pct_raw | round
+      endif
+    endif
+
+    assign gwp_meets = false
+    if gwp_subtotal_cents >= gwp_threshold_cents and gwp_threshold_cents > 0
+      assign gwp_meets = true
+    endif
+  -%}
+
+  {%- comment -%} Only render when a gift product is configured {%- endcomment -%}
+  {%- if gwp_variant_id != 0 or gwp_threshold_cents > 0 -%}
+    <gwp-progress-bar
+      data-gwp-threshold="{{ gwp_threshold_cents }}"
+      data-gwp-subtotal="{{ gwp_subtotal_cents }}"
+      data-gwp-variant-id="{{ gwp_variant_id }}"
+      style="
+        --gwp-bg: {{ settings.gwp_bg_color }};
+        --gwp-track: {{ settings.gwp_track_color }};
+        --gwp-fill: {{ settings.gwp_fill_color }};
+        --gwp-bar-h: {{ settings.gwp_bar_height }}px;
+        --gwp-bar-r: {{ settings.gwp_bar_radius }}px;
+        --gwp-title-size: {{ settings.gwp_title_size }}px;
+        --gwp-title-color: {{ settings.gwp_title_color }};
+        --gwp-text-size: {{ settings.gwp_text_size }}px;
+        --gwp-text-color: {{ settings.gwp_text_color }};
+        --gwp-pad: {{ settings.gwp_padding }}px;
+      "
+    >
+      {%- if settings.gwp_title != blank -%}
+        <span class="gwp__title">{{ settings.gwp_title }}</span>
+      {%- endif -%}
+
+      <div class="gwp__track">
+        <div
+          class="gwp__fill"
+          style="width: {{ gwp_pct }}%;"
+          aria-hidden="true"
+        ></div>
+      </div>
+
+      <p
+        class="gwp__message"
+        data-gwp="nextText"
+        {% if gwp_meets %}style="display: none;"{% endif %}
+      >
+        {{- settings.gwp_progress_prefix -}}
+        <span data-gwp="amount">
+          {%- comment -%}
+            Initial amount computed in Liquid; JS updates this on cart changes.
+          {%- endcomment -%}
+          {%- if gwp_threshold_cents > 0 -%}
+            {%- assign gwp_remaining_cents = gwp_threshold_cents | minus: gwp_subtotal_cents -%}
+            {%- if gwp_remaining_cents < 0 -%}{%- assign gwp_remaining_cents = 0 -%}{%- endif -%}
+            {{- gwp_remaining_cents | money -}}
+          {%- endif -%}
+        </span>
+        {{- settings.gwp_progress_text -}}
+      </p>
+
+      <p
+        class="gwp__success"
+        data-gwp="successMessage"
+        {% unless gwp_meets %}style="display: none;"{% endunless %}
+      >
+        {{ settings.gwp_success_text }}
+      </p>
+    </gwp-progress-bar>
+
+    {%- comment -%} Load gwp.css and gwp.js once per page. {%- endcomment -%}
+    {%- unless content_for_header contains 'gwp.css' -%}
+      <link rel="stylesheet" href="{{ 'gwp.css' | asset_url }}">
+    {%- endunless -%}
+    {%- unless content_for_header contains 'gwp.js' -%}
+      <script type="module" src="{{ 'gwp.js' | asset_url }}"></script>
+    {%- endunless -%}
+  {%- endif -%}
+{%- endif -%}
