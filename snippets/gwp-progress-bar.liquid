@@ -1,0 +1,105 @@
+{%- comment -%}
+  Renders the GWP progress bar custom element.
+
+  Renders nothing when:
+    - settings.enable_gwp is false (master on/off)
+    - settings.gwp_product is blank (no gift product configured)
+
+  The root element is <gwp-progress-bar> — never a wrapping <div>.
+  gwp.css and gwp.js are loaded here so they only load in cart/PDP contexts.
+
+  Labels are plain English (no t: keys) — deliberate; see plan risk notes.
+{%- endcomment -%}
+
+{%- if settings.enable_gwp and settings.gwp_product != blank -%}
+  {%- liquid
+    assign gwp_threshold_cents = settings.gwp_threshold | times: 100 | round
+    assign gwp_variant_id = settings.gwp_product.selected_or_first_available_variant.id
+
+    assign gwp_subtotal = 0
+    for item in cart.items
+      assign item_is_gwp = false
+      if item.properties._isGWP == 'true'
+        assign item_is_gwp = true
+      endif
+      unless item_is_gwp
+        assign gwp_subtotal = gwp_subtotal | plus: item.final_line_price
+      endunless
+    endfor
+
+    if gwp_threshold_cents > 0
+      assign gwp_fill_raw = gwp_subtotal | times: 100.0 | divided_by: gwp_threshold_cents
+      if gwp_fill_raw > 100
+        assign gwp_fill_pct = 100
+      else
+        assign gwp_fill_pct = gwp_fill_raw
+      endif
+    else
+      assign gwp_fill_pct = 0
+    endif
+
+    assign gwp_remaining_cents = gwp_threshold_cents | minus: gwp_subtotal
+    if gwp_remaining_cents < 0
+      assign gwp_remaining_cents = 0
+    endif
+
+    assign gwp_is_unlocked = false
+    if gwp_fill_pct >= 100
+      assign gwp_is_unlocked = true
+    endif
+  -%}
+
+  {{ 'gwp.css' | asset_url | stylesheet_tag }}
+
+  <gwp-progress-bar
+    data-variant-id="{{ gwp_variant_id }}"
+    data-threshold="{{ gwp_threshold_cents }}"
+    data-subtotal="{{ gwp_subtotal }}"
+    style="
+      --gwp-bg: {{ settings.gwp_bg_color | default: '#f5f5f5' }};
+      --gwp-track: {{ settings.gwp_track_color | default: '#e0e0e0' }};
+      --gwp-fill: {{ settings.gwp_fill_color | default: '#000000' }};
+      --gwp-bar-h: {{ settings.gwp_bar_height | default: 6 }}px;
+      --gwp-bar-r: {{ settings.gwp_bar_radius | default: 20 }}px;
+      --gwp-title-size: {{ settings.gwp_title_size | default: 16 }}px;
+      --gwp-title-color: {{ settings.gwp_title_color | default: '#000000' }};
+      --gwp-text-size: {{ settings.gwp_text_size | default: 13 }}px;
+      --gwp-text-color: {{ settings.gwp_text_color | default: '#000000' }};
+      --gwp-pad: {{ settings.gwp_padding | default: 12 }}px;
+    "
+  >
+    <div class="gwp">
+      {%- if settings.gwp_title != blank -%}
+        <p class="gwp__title">{{ settings.gwp_title }}</p>
+      {%- endif -%}
+
+      <p
+        class="gwp__message"
+        data-gwp="nextText"
+        {%- if gwp_is_unlocked %} data-hidden{%- endif -%}
+      >
+        {{- settings.gwp_progress_prefix -}}
+        <span data-gwp="amount"> {{ gwp_remaining_cents | money }}</span>
+        {{- settings.gwp_progress_text -}}
+      </p>
+
+      <div class="gwp__track">
+        <div
+          class="gwp__fill"
+          data-gwp="fill"
+          style="width: {{ gwp_fill_pct | round: 2 }}%"
+        ></div>
+      </div>
+
+      <p
+        class="gwp__success"
+        data-gwp="successMessage"
+        {%- if gwp_is_unlocked %} data-visible{%- endif -%}
+      >
+        {{- settings.gwp_success_text -}}
+      </p>
+    </div>
+  </gwp-progress-bar>
+
+  <script type="module" src="{{ 'gwp.js' | asset_url }}"></script>
+{%- endif -%}

@@ -1,0 +1,121 @@
+/*
+ * Gift-with-purchase (GWP) progress bar styles.
+ * Appearance is driven entirely by CSS custom properties (--gwp-*) set inline
+ * from Shopify theme settings — see snippets/gwp-progress-bar.liquid.
+ * Labels are plain English (no t: keys) — deliberate deviation from the
+ * theme's t: convention to avoid dangling translation-key errors.
+ */
+
+gwp-progress-bar {
+  display: block;
+}
+
+gwp-pdp-message {
+  display: block;
+}
+
+/* -------------------------------------------------------------------------
+ * Progress bar wrapper
+ * ---------------------------------------------------------------------- */
+.gwp {
+  background: var(--gwp-bg, transparent);
+  padding: var(--gwp-pad, 12px);
+  box-sizing: border-box;
+}
+
+/* -------------------------------------------------------------------------
+ * Title
+ * ---------------------------------------------------------------------- */
+.gwp__title {
+  font-size: var(--gwp-title-size, 16px);
+  color: var(--gwp-title-color, inherit);
+  margin: 0 0 8px 0;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* -------------------------------------------------------------------------
+ * Progress message (prefix + amount + suffix) and success message
+ * ---------------------------------------------------------------------- */
+.gwp__message,
+.gwp__success {
+  font-size: var(--gwp-text-size, 13px);
+  color: var(--gwp-text-color, inherit);
+  margin: 0 0 8px 0;
+  line-height: 1.4;
+}
+
+/* Hidden via JS — data-hidden attribute */
+.gwp__message[data-hidden] {
+  display: none;
+}
+
+/* Success message hidden by default; shown when data-visible set by JS */
+.gwp__success {
+  display: none;
+}
+
+.gwp__success[data-visible] {
+  display: block;
+}
+
+/* -------------------------------------------------------------------------
+ * Progress bar track + fill
+ * Fill width is set ONLY by JS (fill.style.width = pct + '%').
+ * CSS only supplies height, radius, and color via custom properties.
+ * ---------------------------------------------------------------------- */
+.gwp__track {
+  height: var(--gwp-bar-h, 6px);
+  border-radius: var(--gwp-bar-r, 20px);
+  background: var(--gwp-track, rgba(0, 0, 0, 0.1));
+  overflow: hidden;
+  position: relative;
+}
+
+.gwp__fill {
+  height: var(--gwp-bar-h, 6px);
+  border-radius: var(--gwp-bar-r, 20px);
+  background: var(--gwp-fill, currentColor);
+  width: 0; /* set by JS — never override here */
+  transition: width 0.3s ease;
+}
+
+/* -------------------------------------------------------------------------
+ * "Free gift" badge — shown inside the locked gift line in the cart
+ * ---------------------------------------------------------------------- */
+.gwp__gift-badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--gwp-fill, currentColor);
+  color: var(--gwp-bg, #ffffff);
+  margin-top: 4px;
+  vertical-align: middle;
+}
+
+/* -------------------------------------------------------------------------
+ * Locked gift line — hide quantity steppers and remove buttons.
+ * Applied via [data-is-gwp='true'] set by gwp.js on the cart row element.
+ * ---------------------------------------------------------------------- */
+[data-is-gwp='true'] quantity-input,
+[data-is-gwp='true'] .quantity,
+[data-is-gwp='true'] .quantity-input,
+[data-is-gwp='true'] .cart-items__quantity,
+[data-is-gwp='true'] .cart-quantity,
+[data-is-gwp='true'] .cart-items__remove,
+[data-is-gwp='true'] [data-remove-line],
+[data-is-gwp='true'] [data-remove-item],
+[data-is-gwp='true'] .remove-item,
+[data-is-gwp='true'] .cart-remove-button {
+  display: none !important; /* intentional: must override any theme specificity */
+}
+
+/* -------------------------------------------------------------------------
+ * PDP message (gwp-pdp-message custom element)
+ * ---------------------------------------------------------------------- */
+.gwp-pdp {
+  font-size: var(--gwp-text-size, 13px);
+  color: var(--gwp-text-color, inherit);
+  padding: var(--gwp-pad, 12px) 0;
+}

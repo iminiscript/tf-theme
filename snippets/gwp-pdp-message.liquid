@@ -1,0 +1,39 @@
+{%- comment -%}
+  Optional PDP "spend $X for your free gift" message.
+
+  Renders nothing when:
+    - settings.enable_gwp is false
+    - settings.enable_gwp_pdp is false
+    - settings.gwp_product is blank
+
+  Cart state is fetched client-side on load and on cart:update events
+  (the GwpPdpMessage class in gwp.js handles all updates).
+  gwp.js and gwp.css are loaded here, deduped by the browser since they
+  share the same asset URL with the cart drawer / cart page render.
+{%- endcomment -%}
+
+{%- if settings.enable_gwp and settings.enable_gwp_pdp and settings.gwp_product != blank -%}
+  {%- liquid
+    assign gwp_threshold_cents = settings.gwp_threshold | times: 100 | round
+  -%}
+
+  {{ 'gwp.css' | asset_url | stylesheet_tag }}
+
+  <gwp-pdp-message
+    data-threshold="{{ gwp_threshold_cents }}"
+    style="
+      --gwp-text-size: {{ settings.gwp_text_size | default: 13 }}px;
+      --gwp-text-color: {{ settings.gwp_text_color | default: '#000000' }};
+      --gwp-fill: {{ settings.gwp_fill_color | default: '#000000' }};
+      --gwp-pad: {{ settings.gwp_padding | default: 12 }}px;
+    "
+  >
+    <p class="gwp-pdp" data-gwp-pdp="message">
+      {{- settings.gwp_progress_prefix -}}
+      <span data-gwp-pdp="amount"></span>
+      {{- settings.gwp_progress_text -}}
+    </p>
+  </gwp-pdp-message>
+
+  <script type="module" src="{{ 'gwp.js' | asset_url }}"></script>
+{%- endif -%}
