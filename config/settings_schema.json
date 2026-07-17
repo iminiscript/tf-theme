@@ -2116,5 +2116,237 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "Gift with purchase",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "enable_gwp",
+        "label": "Enable gift with purchase",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_gwp_pdp",
+        "label": "Show progress on product pages",
+        "default": false
+      },
+      {
+        "type": "select",
+        "id": "gwp_cart_price_type",
+        "label": "Price basis for threshold",
+        "options": [
+          { "value": "subtotal", "label": "Subtotal (excluding gift)" },
+          { "value": "original", "label": "Original price (pre-discount)" }
+        ],
+        "default": "subtotal"
+      },
+      {
+        "type": "product",
+        "id": "gwp_product",
+        "label": "Gift product"
+      },
+      {
+        "type": "range",
+        "id": "add_gwp_tier",
+        "label": "Gift unlock tier",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "type": "header",
+        "content": "Thresholds"
+      },
+      {
+        "type": "number",
+        "id": "gwp_threshold",
+        "label": "Tier 1 threshold ($)",
+        "default": 50
+      },
+      {
+        "type": "number",
+        "id": "gwp_threshold_two",
+        "label": "Tier 2 threshold ($)",
+        "default": 100
+      },
+      {
+        "type": "number",
+        "id": "gwp_threshold_three",
+        "label": "Tier 3 threshold ($)",
+        "default": 0
+      },
+      {
+        "type": "number",
+        "id": "gwp_threshold_four",
+        "label": "Tier 4 threshold ($)",
+        "default": 0
+      },
+      {
+        "type": "number",
+        "id": "gwp_threshold_five",
+        "label": "Tier 5 threshold ($)",
+        "default": 0
+      },
+      {
+        "type": "header",
+        "content": "Labels"
+      },
+      {
+        "type": "text",
+        "id": "gwp_threshold_label_zero",
+        "label": "Start label",
+        "default": "Start"
+      },
+      {
+        "type": "text",
+        "id": "gwp_threshold_label",
+        "label": "Tier 1 label",
+        "default": "Free gift"
+      },
+      {
+        "type": "text",
+        "id": "gwp_threshold_label_two",
+        "label": "Tier 2 label",
+        "default": "Tier 2 reward"
+      },
+      {
+        "type": "text",
+        "id": "gwp_threshold_label_three",
+        "label": "Tier 3 label",
+        "default": "Tier 3 reward"
+      },
+      {
+        "type": "text",
+        "id": "gwp_threshold_label_four",
+        "label": "Tier 4 label",
+        "default": "Tier 4 reward"
+      },
+      {
+        "type": "text",
+        "id": "gwp_threshold_label_five",
+        "label": "Tier 5 label",
+        "default": "Tier 5 reward"
+      },
+      {
+        "type": "header",
+        "content": "Messages"
+      },
+      {
+        "type": "text",
+        "id": "gwp_progress_text",
+        "label": "Progress message",
+        "default": "Spend {{ amount_away }} more for {{ next_tier }}"
+      },
+      {
+        "type": "text",
+        "id": "gwp_success_text",
+        "label": "Success message",
+        "default": "You've unlocked your free gift!"
+      },
+      {
+        "type": "header",
+        "content": "Appearance"
+      },
+      {
+        "type": "text",
+        "id": "gwp_title",
+        "label": "Bar title"
+      },
+      {
+        "type": "range",
+        "id": "gwp_title_size",
+        "label": "Title size",
+        "min": 10,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "color",
+        "id": "gwp_title_color",
+        "label": "Title color",
+        "default": "#1a1a1a"
+      },
+      {
+        "type": "range",
+        "id": "gwp_text_size",
+        "label": "Text size",
+        "min": 10,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 13
+      },
+      {
+        "type": "color",
+        "id": "gwp_text_color",
+        "label": "Text color",
+        "default": "#1a1a1a"
+      },
+      {
+        "type": "color",
+        "id": "gwp_bg_color",
+        "label": "Background color",
+        "default": "#f5f5f5"
+      },
+      {
+        "type": "color",
+        "id": "gwp_track_color",
+        "label": "Track color",
+        "default": "#e0e0e0"
+      },
+      {
+        "type": "color",
+        "id": "gwp_fill_color",
+        "label": "Fill color",
+        "default": "#1a1a1a"
+      },
+      {
+        "type": "color",
+        "id": "gwp_marker_color",
+        "label": "Marker color",
+        "default": "#e0e0e0"
+      },
+      {
+        "type": "color",
+        "id": "gwp_marker_reached_color",
+        "label": "Reached marker color",
+        "default": "#1a1a1a"
+      },
+      {
+        "type": "range",
+        "id": "gwp_bar_height",
+        "label": "Bar height",
+        "min": 4,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 8
+      },
+      {
+        "type": "range",
+        "id": "gwp_bar_radius",
+        "label": "Bar corner radius",
+        "min": 0,
+        "max": 32,
+        "step": 4,
+        "unit": "px",
+        "default": 32
+      },
+      {
+        "type": "range",
+        "id": "gwp_padding",
+        "label": "Wrapper padding",
+        "min": 0,
+        "max": 40,
+        "step": 4,
+        "unit": "px",
+        "default": 16
+      }
+    ]
   }
 ]

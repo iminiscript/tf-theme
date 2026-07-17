@@ -50,6 +50,7 @@
       </div>
 
       {%- unless cart.empty? -%}
+        {% render 'gwp-progress-bar', cart: cart %}
         <div class="cart-page__summary">
           {%- content_for 'block', id: 'cart-page-summary', type: '_cart-summary' -%}
         </div>

@@ -1,0 +1,60 @@
+{% doc %}
+  Renders an optional inline GWP progress message on product pages.
+  Shown only when both enable_gwp and enable_gwp_pdp are true and a gift
+  product is configured. Emits gwp.css and gwp.js (browser deduplicates).
+{% enddoc %}
+
+{%- if settings.enable_gwp and settings.enable_gwp_pdp and settings.gwp_product != blank -%}
+  {{ 'gwp.css' | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ 'gwp.js' | asset_url }}"></script>
+
+  {%- liquid
+    assign gwp_pdp_thresholds_str = ''
+    assign gwp_pdp_sep = ''
+
+    assign gwp_pdp_t1 = settings.gwp_threshold | times: 100
+    if gwp_pdp_t1 > 0
+      assign gwp_pdp_thresholds_str = gwp_pdp_thresholds_str | append: gwp_pdp_sep | append: gwp_pdp_t1
+      assign gwp_pdp_sep = ','
+    endif
+
+    assign gwp_pdp_t2 = settings.gwp_threshold_two | times: 100
+    if gwp_pdp_t2 > 0
+      assign gwp_pdp_thresholds_str = gwp_pdp_thresholds_str | append: gwp_pdp_sep | append: gwp_pdp_t2
+      assign gwp_pdp_sep = ','
+    endif
+
+    assign gwp_pdp_t3 = settings.gwp_threshold_three | times: 100
+    if gwp_pdp_t3 > 0
+      assign gwp_pdp_thresholds_str = gwp_pdp_thresholds_str | append: gwp_pdp_sep | append: gwp_pdp_t3
+      assign gwp_pdp_sep = ','
+    endif
+
+    assign gwp_pdp_t4 = settings.gwp_threshold_four | times: 100
+    if gwp_pdp_t4 > 0
+      assign gwp_pdp_thresholds_str = gwp_pdp_thresholds_str | append: gwp_pdp_sep | append: gwp_pdp_t4
+      assign gwp_pdp_sep = ','
+    endif
+
+    assign gwp_pdp_t5 = settings.gwp_threshold_five | times: 100
+    if gwp_pdp_t5 > 0
+      assign gwp_pdp_thresholds_str = gwp_pdp_thresholds_str | append: gwp_pdp_sep | append: gwp_pdp_t5
+    endif
+  -%}
+
+  <gwp-pdp-message
+    style="--gwp-text-size: {{ settings.gwp_text_size | default: 13 }}px; --gwp-text-color: {{ settings.gwp_text_color | default: '#1a1a1a' }};"
+    data-gwp-thresholds="{{ gwp_pdp_thresholds_str }}"
+    data-gwp-label-zero="{{ settings.gwp_threshold_label_zero | default: 'Start' | escape }}"
+    data-gwp-label-1="{{ settings.gwp_threshold_label | default: 'Free gift' | escape }}"
+    data-gwp-label-2="{{ settings.gwp_threshold_label_two | default: 'Tier 2 reward' | escape }}"
+    data-gwp-label-3="{{ settings.gwp_threshold_label_three | default: 'Tier 3 reward' | escape }}"
+    data-gwp-label-4="{{ settings.gwp_threshold_label_four | default: 'Tier 4 reward' | escape }}"
+    data-gwp-label-5="{{ settings.gwp_threshold_label_five | default: 'Tier 5 reward' | escape }}"
+    data-gwp-progress-text="{{ settings.gwp_progress_text | default: 'Spend {{ amount_away }} more for {{ next_tier }}' | escape }}"
+    data-gwp-success-text="{{ settings.gwp_success_text | default: "You've unlocked your free gift!" | escape }}"
+    data-gwp-money-format="{{ shop.money_format | escape }}"
+  >
+    <span data-gwp-pdp-message></span>
+  </gwp-pdp-message>
+{%- endif -%}

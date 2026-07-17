@@ -1,0 +1,115 @@
+{% doc %}
+  Renders the GWP tiered progress bar for the cart drawer and cart page.
+  Emits gwp.css and gwp.js (browser deduplicates on same-page renders).
+  Renders nothing when settings.enable_gwp is falsy.
+
+  @param {object} cart - The Shopify cart object (cart.items, cart.total_price, etc.)
+{% enddoc %}
+
+{%- unless settings.enable_gwp -%}
+{%- else -%}
+  {{ 'gwp.css' | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ 'gwp.js' | asset_url }}"></script>
+
+  {%- liquid
+    assign gwp_thresholds_str = ''
+    assign gwp_threshold_sep = ''
+
+    assign gwp_t1_cents = settings.gwp_threshold | times: 100
+    if gwp_t1_cents > 0
+      assign gwp_thresholds_str = gwp_thresholds_str | append: gwp_threshold_sep | append: gwp_t1_cents
+      assign gwp_threshold_sep = ','
+    endif
+
+    assign gwp_t2_cents = settings.gwp_threshold_two | times: 100
+    if gwp_t2_cents > 0
+      assign gwp_thresholds_str = gwp_thresholds_str | append: gwp_threshold_sep | append: gwp_t2_cents
+      assign gwp_threshold_sep = ','
+    endif
+
+    assign gwp_t3_cents = settings.gwp_threshold_three | times: 100
+    if gwp_t3_cents > 0
+      assign gwp_thresholds_str = gwp_thresholds_str | append: gwp_threshold_sep | append: gwp_t3_cents
+      assign gwp_threshold_sep = ','
+    endif
+
+    assign gwp_t4_cents = settings.gwp_threshold_four | times: 100
+    if gwp_t4_cents > 0
+      assign gwp_thresholds_str = gwp_thresholds_str | append: gwp_threshold_sep | append: gwp_t4_cents
+      assign gwp_threshold_sep = ','
+    endif
+
+    assign gwp_t5_cents = settings.gwp_threshold_five | times: 100
+    if gwp_t5_cents > 0
+      assign gwp_thresholds_str = gwp_thresholds_str | append: gwp_threshold_sep | append: gwp_t5_cents
+    endif
+
+    assign gwp_initial_total = 0
+    for gwp_item in cart.items
+      unless gwp_item.properties['_isGWP']
+        assign gwp_initial_total = gwp_initial_total | plus: gwp_item.final_line_price
+      endunless
+    endfor
+
+    assign gwp_gift_variant_id = ''
+    if settings.gwp_product != blank
+      assign gwp_gift_variant_id = settings.gwp_product.selected_or_first_available_variant.id
+    endif
+  -%}
+
+  <gwp-progress-bar
+    style="--gwp-bg: {{ settings.gwp_bg_color | default: '#f5f5f5' }}; --gwp-pad: {{ settings.gwp_padding | default: 16 }}px; --gwp-bar-h: {{ settings.gwp_bar_height | default: 8 }}px; --gwp-bar-r: {{ settings.gwp_bar_radius | default: 32 }}px; --gwp-fill: {{ settings.gwp_fill_color | default: '#1a1a1a' }}; --gwp-track: {{ settings.gwp_track_color | default: '#e0e0e0' }}; --gwp-title-size: {{ settings.gwp_title_size | default: 16 }}px; --gwp-title-color: {{ settings.gwp_title_color | default: '#1a1a1a' }}; --gwp-text-size: {{ settings.gwp_text_size | default: 13 }}px; --gwp-text-color: {{ settings.gwp_text_color | default: '#1a1a1a' }}; --gwp-marker-color: {{ settings.gwp_marker_color | default: '#e0e0e0' }}; --gwp-marker-reached-color: {{ settings.gwp_marker_reached_color | default: '#1a1a1a' }};"
+    data-gwp-thresholds="{{ gwp_thresholds_str }}"
+    data-gwp-label-zero="{{ settings.gwp_threshold_label_zero | default: 'Start' | escape }}"
+    data-gwp-label-1="{{ settings.gwp_threshold_label | default: 'Free gift' | escape }}"
+    data-gwp-label-2="{{ settings.gwp_threshold_label_two | default: 'Tier 2 reward' | escape }}"
+    data-gwp-label-3="{{ settings.gwp_threshold_label_three | default: 'Tier 3 reward' | escape }}"
+    data-gwp-label-4="{{ settings.gwp_threshold_label_four | default: 'Tier 4 reward' | escape }}"
+    data-gwp-label-5="{{ settings.gwp_threshold_label_five | default: 'Tier 5 reward' | escape }}"
+    data-gwp-progress-text="{{ settings.gwp_progress_text | default: 'Spend {{ amount_away }} more for {{ next_tier }}' | escape }}"
+    data-gwp-success-text="{{ settings.gwp_success_text | default: "You've unlocked your free gift!" | escape }}"
+    data-gwp-gift-variant="{{ gwp_gift_variant_id }}"
+    data-gwp-add-tier="{{ settings.add_gwp_tier | default: 1 }}"
+    data-gwp-total="{{ gwp_initial_total }}"
+    data-gwp-money-format="{{ shop.money_format | escape }}"
+  >
+    {%- if settings.gwp_title != blank -%}
+      <p class="gwp__title">{{ settings.gwp_title | escape }}</p>
+    {%- endif -%}
+
+    <div class="gwp__track">
+      <div class="gwp__fill" data-gwp-fill style="width: 0%;"></div>
+    </div>
+
+    {%- if gwp_thresholds_str != blank -%}
+      {%- liquid
+        assign gwp_threshold_cents_arr = gwp_thresholds_str | split: ','
+        assign gwp_max_cents = gwp_threshold_cents_arr | last | plus: 0
+      -%}
+      <div class="gwp__markers" aria-hidden="true">
+        {%- for gwp_tc in gwp_threshold_cents_arr -%}
+          {%- assign gwp_tc_int = gwp_tc | plus: 0 -%}
+          {%- if gwp_max_cents > 0 -%}
+            {%- assign gwp_marker_pct = gwp_tc_int | times: 100.0 | divided_by: gwp_max_cents -%}
+          {%- else -%}
+            {%- assign gwp_marker_pct = 100 -%}
+          {%- endif -%}
+          {%- assign gwp_marker_reached = false -%}
+          {%- if gwp_initial_total >= gwp_tc_int -%}
+            {%- assign gwp_marker_reached = true -%}
+          {%- endif -%}
+          <span
+            class="gwp__marker{% if gwp_marker_reached %} gwp__marker--reached{% endif %}"
+            data-gwp-marker
+            style="left: {{ gwp_marker_pct }}%;"
+          ></span>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <p class="gwp__message" data-gwp-message></p>
+    <p class="gwp__success" data-gwp-success hidden>
+      {{- settings.gwp_success_text | default: "You've unlocked your free gift!" | escape -}}
+    </p>
+  </gwp-progress-bar>
+{%- endunless -%}

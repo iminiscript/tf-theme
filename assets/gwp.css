@@ -1,0 +1,87 @@
+/* ── GWP Progress Bar — all sizing/colour/spacing via CSS custom properties ── */
+
+gwp-progress-bar {
+  display: block;
+  background: var(--gwp-bg);
+  padding: var(--gwp-pad);
+  box-sizing: border-box;
+}
+
+.gwp__title {
+  margin: 0 0 0.5em;
+  font-size: var(--gwp-title-size);
+  color: var(--gwp-title-color);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* ── Track & fill ── */
+.gwp__track {
+  position: relative;
+  width: 100%;
+  height: var(--gwp-bar-h);
+  border-radius: var(--gwp-bar-r);
+  background: var(--gwp-track);
+  overflow: hidden;
+}
+
+.gwp__fill {
+  height: 100%;
+  border-radius: var(--gwp-bar-r);
+  background: var(--gwp-fill);
+  width: 0%;
+  transition: width 0.3s ease;
+  will-change: width;
+}
+
+/* ── Markers ── */
+.gwp__markers {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 0.25em;
+  height: calc(var(--gwp-bar-h) + 2px);
+}
+
+.gwp__marker {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--gwp-bar-h) + 4px);
+  height: calc(var(--gwp-bar-h) + 4px);
+  border-radius: 50%;
+  background: var(--gwp-marker-color);
+  transform: translate(-50%, -50%);
+  transition: background 0.3s ease;
+}
+
+.gwp__marker--reached {
+  background: var(--gwp-marker-reached-color);
+}
+
+/* ── Messages ── */
+.gwp__message,
+.gwp__success {
+  margin-top: 0.5em;
+  font-size: var(--gwp-text-size);
+  color: var(--gwp-text-color);
+  line-height: 1.4;
+}
+
+.gwp__success {
+  display: none;
+}
+
+gwp-progress-bar.gwp--success .gwp__message {
+  display: none;
+}
+
+gwp-progress-bar.gwp--success .gwp__success {
+  display: block;
+}
+
+/* ── PDP message ── */
+gwp-pdp-message {
+  display: block;
+  font-size: var(--gwp-text-size);
+  color: var(--gwp-text-color);
+}
