@@ -1,0 +1,229 @@
+{%- comment -%}
+  Bundle showcase section — one per bundle slot.
+  The merchant adds three of these to build a 3-step bundle page.
+  Loads bundle-builder.css and bundle-builder.js only from within
+  this section (never from layout/theme.liquid).
+{%- endcomment -%}
+
+{{ 'bundle-builder.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'bundle-builder.js' | asset_url }}"></script>
+
+{%- liquid
+  assign showcase_product = section.settings.default_product
+  if showcase_product == blank and section.settings.collection != blank
+    assign showcase_product = section.settings.collection.products.first
+  endif
+
+  assign first_available_variant = nil
+  if showcase_product != blank
+    for variant in showcase_product.variants
+      if variant.available and first_available_variant == nil
+        assign first_available_variant = variant
+      endif
+    endfor
+    if first_available_variant == nil
+      assign first_available_variant = showcase_product.variants.first
+    endif
+  endif
+-%}
+
+<bundle-showcase-component
+  class="bundle-showcase spacing-style section section--{{ section.settings.section_width }}"
+  data-section-id="{{ section.id }}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <div class="bundle-showcase__inner">
+    {%- if section.settings.bundle_title != blank -%}
+      <h2 class="bundle-showcase__heading">{{ section.settings.bundle_title }}</h2>
+    {%- endif -%}
+
+    <div class="bundle-showcase__layout">
+      {%- comment -%} Left column: product media + title + price + variant selectors {%- endcomment -%}
+      <div class="bundle-showcase__media">
+        {%- if showcase_product != blank -%}
+          {%- if showcase_product.featured_image -%}
+            {{
+              showcase_product.featured_image
+              | image_url: width: 800
+              | image_tag:
+                loading: 'eager',
+                fetchpriority: 'high',
+                class: 'bundle-showcase__image',
+                data-role: 'product-media',
+                alt: showcase_product.featured_image.alt,
+                width: 800,
+                height: 800,
+                style: 'width:100%;height:auto;'
+            }}
+          {%- else -%}
+            <div class="bundle-showcase__placeholder" data-role="product-media">
+              <span>No image</span>
+            </div>
+          {%- endif -%}
+
+          <p class="bundle-showcase__product-title" data-role="product-title">
+            {{ showcase_product.title }}
+          </p>
+
+          <p class="bundle-showcase__price" data-role="current-price">
+            {%- if first_available_variant != nil -%}
+              {{ first_available_variant.price | money }}
+            {%- endif -%}
+          </p>
+
+          {%- if section.settings.show_variant_selectors and showcase_product.has_only_default_variant == false -%}
+            <div class="bundle-showcase__variants" data-role="variant-selectors">
+              {%- comment -%} One button per variant — JS wires click → _onVariantSelect {%- endcomment -%}
+              <ul class="bundle-showcase__variant-options">
+                {%- for variant in showcase_product.variants -%}
+                  {%- liquid
+                    assign is_selected_variant = false
+                    if first_available_variant != nil and variant.id == first_available_variant.id
+                      assign is_selected_variant = true
+                    endif
+                  -%}
+                  <li>
+                    <button
+                      type="button"
+                      class="bundle-showcase__variant-button{% if is_selected_variant %} bundle-showcase__variant-button--active{% endif %}"
+                      data-variant-id="{{ variant.id }}"
+                      aria-pressed="{{ is_selected_variant }}"
+                      {% unless variant.available %} data-unavailable{% endunless %}
+                    >
+                      {{ variant.title }}
+                    </button>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- else -%}
+            <div class="bundle-showcase__variants" data-role="variant-selectors"></div>
+          {%- endif -%}
+
+        {%- else -%}
+          <div class="bundle-showcase__placeholder" data-role="product-media">
+            <p>Set a collection and default product in the section settings.</p>
+          </div>
+          <p class="bundle-showcase__product-title" data-role="product-title"></p>
+          <p class="bundle-showcase__price" data-role="current-price"></p>
+          <div data-role="variant-selectors"></div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%}
+        Right column: theme blocks (bundle-collection picker + bundle-add-to-cart).
+        Merchant adds/configures these in the theme editor.
+      {%- endcomment -%}
+      <div class="bundle-showcase__blocks">
+        {% content_for 'blocks' %}
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Inline JSON blobs consumed by BundleShowcaseComponent {%- endcomment -%}
+  <script type="application/json" id="product-data-{{ section.id }}">
+    {%- if showcase_product != blank -%}
+      {
+        "id": {{ showcase_product.id }},
+        "title": {{ showcase_product.title | json }},
+        "handle": {{ showcase_product.handle | json }},
+        "featured_image": {{ showcase_product.featured_image | image_url: width: 800 | json }}
+      }
+    {%- else -%}
+      {}
+    {%- endif -%}
+  </script>
+
+  <script type="application/json" id="variants-{{ section.id }}">
+    {%- if showcase_product != blank -%}
+      {{ showcase_product.variants | json }}
+    {%- else -%}
+      []
+    {%- endif -%}
+  </script>
+</bundle-showcase-component>
+
+{% stylesheet %}
+  .bundle-showcase__inner {
+    max-width: var(--page-content-width, 1200px);
+    margin-inline: auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Bundle showcase",
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "bundle_title",
+      "label": "Slot heading",
+      "default": "Pick your item"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Product collection"
+    },
+    {
+      "type": "product",
+      "id": "default_product",
+      "label": "Default product",
+      "info": "Product shown on load. Falls back to the first product in the collection."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_selectors",
+      "label": "Show variant selectors",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-width", "label": "Full width" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bundle showcase"
+    }
+  ]
+}
+{% endschema %}

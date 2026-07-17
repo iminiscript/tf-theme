@@ -43,6 +43,23 @@
   fetchpriority="low"
 ></script>
 
+{%- comment -%}
+  Bundle builder: conditionally load assets when bundle kit items are in the cart.
+  ES module caching ensures bundle-builder.js executes only once per page load even
+  if bundle-showcase sections also load it.
+{%- endcomment -%}
+{%- assign cart_has_bundle_items = false -%}
+{%- for bundle_check_item in cart.items -%}
+  {%- if bundle_check_item.properties._bundle_type == 'kit' -%}
+    {%- assign cart_has_bundle_items = true -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if cart_has_bundle_items -%}
+  {{ 'bundle-builder.css' | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ 'bundle-builder.js' | asset_url }}"></script>
+{%- endif -%}
+
 {% render 'text-component-shimmer-styles' %}
 
 <div
@@ -141,7 +158,20 @@
           </thead>
 
           <tbody role="rowgroup">
+            {%- assign rendered_bundles = '' -%}
             {% for item in cart.items %}
+              {%- liquid
+                assign is_bundle_item = false
+                if item.properties._bundle_type == 'kit' and item.properties._bundle_ids != blank
+                  assign is_bundle_item = true
+                endif
+              -%}
+              {%- if is_bundle_item -%}
+                {%- unless rendered_bundles contains item.properties._bundle_ids -%}
+                  {%- assign rendered_bundles = rendered_bundles | append: item.properties._bundle_ids | append: '|' -%}
+                  {% render 'cart-bundle-item', bundle_item: item, cart: cart %}
+                {%- endunless -%}
+              {%- else -%}
               <tr
                 id="CartItem-{{ item.key }}"
                 role="row"
@@ -406,6 +436,7 @@
                   {%- endif -%}
                 </td>
               </tr>
+              {%- endif -%}
             {% endfor %}
           </tbody>
         </table>

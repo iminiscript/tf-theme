@@ -1,0 +1,76 @@
+{% doc %}
+  Theme block: Bundle collection picker.
+  Renders a thumbnail grid of products from the parent bundle-showcase
+  section's collection setting. Clicking a thumbnail dispatches
+  bundle:product-selected so BundleShowcaseComponent can swap the product
+  via the Section Rendering API.
+
+  Block type: bundle-collection
+  Tag:        null (root element carries {{ block.shopify_attributes }})
+{% enddoc %}
+
+{%- liquid
+  assign picker_collection = section.settings.collection
+  assign default_product   = section.settings.default_product
+-%}
+
+<div
+  class="bundle-collection"
+  data-role="bundle-collection"
+  data-skip-subtree-update
+  {{ block.shopify_attributes }}
+>
+  {%- if picker_collection != blank -%}
+    <p class="bundle-collection__heading">Choose a product</p>
+
+    <div class="bundle-collection__grid">
+      {%- for product in picker_collection.products limit: 12 -%}
+        {%- liquid
+          assign is_default = false
+          if default_product != blank and default_product.id == product.id
+            assign is_default = true
+          elsif default_product == blank and forloop.first
+            assign is_default = true
+          endif
+        -%}
+        <button
+          type="button"
+          class="bundle-collection__thumb{% if is_default %} bundle-collection__thumb--active{% endif %}"
+          data-handle="{{ product.handle }}"
+          data-product-id="{{ product.id }}"
+          aria-label="{{ product.title | escape }}"
+          aria-pressed="{{ is_default }}"
+        >
+          {%- if product.featured_image -%}
+            {{
+              product.featured_image
+              | image_url: width: 200
+              | image_tag:
+                loading: 'lazy',
+                class: 'bundle-collection__thumb-image',
+                alt: product.featured_image.alt,
+                width: 100,
+                height: 100,
+                style: 'width:100%;height:auto;'
+            }}
+          {%- else -%}
+            <span class="bundle-collection__thumb-image-placeholder" aria-hidden="true"></span>
+          {%- endif -%}
+          <span class="bundle-collection__thumb-name">{{ product.title }}</span>
+        </button>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <p class="bundle-collection__empty">
+      Set a collection in the section settings to show products here.
+    </p>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Bundle collection picker",
+  "tag": null,
+  "settings": []
+}
+{% endschema %}

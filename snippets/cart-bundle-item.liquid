@@ -1,0 +1,81 @@
+{% doc %}
+  Renders one grouped bundle row in the cart (page and drawer).
+  Must be called from inside a <tbody> element (renders as a <tr>).
+
+  @param {object} bundle_item - The first cart line where properties._bundle_type == 'kit'
+                                for this _bundle_ids group.
+  @param {object} cart        - The full cart object (used by sub-snippets).
+
+  @example
+  {% render 'cart-bundle-item', bundle_item: bundle_item, cart: cart %}
+{% enddoc %}
+
+{%- liquid
+  assign bundle_ids          = bundle_item.properties._bundle_ids
+  assign bundle_title        = bundle_item.properties._bundle_title | default: 'Custom Bundle'
+  assign bundle_image_url    = bundle_item.properties._bundle_image
+  assign bundle_link         = bundle_item.properties._bundle_link
+-%}
+
+{%- comment -%}
+  Load bundle-builder.js here so BundleCartQuantityComponent is available on
+  the cart page even when no bundle-showcase section is present.
+  ES module caching ensures the script executes only once per page.
+{%- endcomment -%}
+{{ 'bundle-builder.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'bundle-builder.js' | asset_url }}"></script>
+
+<tr class="cart-items__table-row bundle-cart-item">
+  <td class="cart-items__media bundle-cart-item__media" role="cell" headers="productImage">
+    {%- if bundle_image_url != blank -%}
+      <img
+        src="{{ bundle_image_url }}"
+        alt="{{ bundle_title | escape }}"
+        width="80"
+        height="80"
+        loading="lazy"
+        class="bundle-cart-item__image"
+        style="width:80px;height:80px;"
+      >
+    {%- elsif bundle_item.image -%}
+      {{-
+        bundle_item.image
+        | image_url: width: 160
+        | image_tag:
+          loading: 'lazy',
+          width: 80,
+          height: 80,
+          class: 'bundle-cart-item__image',
+          style: 'width:80px;height:80px;'
+      -}}
+    {%- endif -%}
+  </td>
+
+  <td class="cart-items__details bundle-cart-item__details" role="cell" headers="productInformation">
+    <div class="bundle-cart-item__title">{{ bundle_title }}</div>
+
+    {% render 'bundle-cart-options', bundle_item: bundle_item, cart: cart %}
+    {% render 'bundle-cart-price', bundle_item: bundle_item %}
+
+    {%- if bundle_link != blank -%}
+      <a href="{{ bundle_link }}" class="bundle-cart-item__edit-link">Edit bundle</a>
+    {%- endif -%}
+  </td>
+
+  <td class="cart-items__quantity bundle-cart-item__quantity" role="cell" headers="quantity">
+    {% render 'bundle-cart-quantity', bundle_item: bundle_item %}
+  </td>
+
+  <td class="cart-items__error hidden" role="cell" headers="quantity">
+    <div class="cart-item__error" role="alert">
+      <span class="svg-wrapper">
+        {{- 'icon-error.svg' | inline_asset_content -}}
+      </span>
+      <small class="cart-item__error-text cart-primary-typography"></small>
+    </div>
+  </td>
+
+  <td class="cart-items__price bundle-cart-item__price" role="cell" headers="productTotal">
+    {%- comment -%} Price is shown inside the details column above {%- endcomment -%}
+  </td>
+</tr>

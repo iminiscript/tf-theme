@@ -3,6 +3,12 @@
 
   @param {boolean} [render_wrapper] - When true, wraps the drawer in the section wrapper that the Section Rendering API adds automatically.
 {% enddoc %}
+{%- comment -%}
+  Bundle grouping: this drawer calls {% render 'cart-products', context: 'drawer' %},
+  which contains the {% for item in cart.items %} loop where bundle detection lives.
+  Bundle kit lines are grouped into one row via snippets/cart-bundle-item.liquid;
+  non-bundle lines render via the existing per-line markup unchanged.
+{%- endcomment -%}
 
 {%- liquid
   assign render_wrapper = render_wrapper | default: true, allow_false: true

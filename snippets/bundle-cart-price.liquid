@@ -1,0 +1,44 @@
+{% doc %}
+  Renders the bundle price block: regular total struck through,
+  discounted total, and a "You save X" line.
+  Multiplies by bundle quantity for the per-row total.
+
+  @param {object} bundle_item - A cart line belonging to the bundle.
+                                Reads _bundle_regular_price (cents),
+                                _bundle_discounted_price (cents), and quantity.
+
+  @example
+  {% render 'bundle-cart-price', bundle_item: bundle_item %}
+{% enddoc %}
+
+{%- liquid
+  assign regular_cents    = bundle_item.properties._bundle_regular_price    | plus: 0
+  assign discounted_cents = bundle_item.properties._bundle_discounted_price | plus: 0
+  assign bundle_qty       = bundle_item.quantity | plus: 0
+
+  assign regular_total    = regular_cents    | times: bundle_qty
+  assign discounted_total = discounted_cents | times: bundle_qty
+  assign savings_total    = regular_total | minus: discounted_total
+-%}
+
+<div class="bundle-cart-item__price-block">
+  {%- if regular_cents != discounted_cents and regular_cents > 0 -%}
+    <s class="bundle-cart-item__regular-price">
+      {{ regular_total | money }}
+    </s>
+  {%- endif -%}
+
+  <span class="bundle-cart-item__discounted-price">
+    {%- if discounted_cents > 0 -%}
+      {{ discounted_total | money }}
+    {%- else -%}
+      {{ regular_total | money }}
+    {%- endif -%}
+  </span>
+
+  {%- if savings_total > 0 -%}
+    <span class="bundle-cart-item__savings">
+      You save {{ savings_total | money }}
+    </span>
+  {%- endif -%}
+</div>

@@ -1,0 +1,32 @@
+{% doc %}
+  Renders the constituent picks list for a bundle cart row.
+  Parses bundle_item.properties._bundle_ids (comma-split variant ids)
+  and loops cart.items to find matching lines, rendering one list entry
+  per slot: "Product title — Variant title".
+
+  @param {object} bundle_item - A cart line belonging to the bundle (provides _bundle_ids).
+  @param {object} cart        - The full cart object.
+
+  @example
+  {% render 'bundle-cart-options', bundle_item: bundle_item, cart: cart %}
+{% enddoc %}
+
+{%- liquid
+  assign bundle_ids_str = bundle_item.properties._bundle_ids | default: ''
+  assign bundle_id_list = bundle_ids_str | split: ','
+-%}
+
+{%- unless bundle_id_list.size == 0 or bundle_ids_str == blank -%}
+  <ul class="bundle-cart-item__contents">
+    {%- for cart_line in cart.items -%}
+      {%- if cart_line.properties._bundle_type == 'kit' and cart_line.properties._bundle_ids == bundle_ids_str -%}
+        <li class="bundle-cart-item__content-item">
+          {{- cart_line.product.title -}}
+          {%- unless cart_line.variant.title == 'Default Title' -%}
+            &nbsp;&mdash;&nbsp;{{ cart_line.variant.title }}
+          {%- endunless -%}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- endunless -%}

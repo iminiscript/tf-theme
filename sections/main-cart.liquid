@@ -1,3 +1,11 @@
+{%- comment -%}
+  Bundle grouping: cart line items are rendered via the _cart-products block
+  → snippets/cart-products.liquid, which contains the {% for item in cart.items %}
+  loop. Bundle detection ({% assign rendered_bundles = '' %} + kit grouping logic)
+  is implemented there so it applies to both the cart page and the cart drawer.
+  See snippets/cart-bundle-item.liquid for the grouped bundle row markup.
+{%- endcomment -%}
+
 {% liquid
   assign custom_color = false
   if section.settings.background_color != blank or section.settings.text_color != blank
