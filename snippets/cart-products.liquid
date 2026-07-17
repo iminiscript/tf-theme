@@ -89,6 +89,21 @@
         class="cart-items spacing-style{% if block_settings.dividers %} cart-items--dividers{% endif %}"
         style="{%  render 'spacing-style', settings: block_settings %} --cart-items-gap:{{ block_settings.gap | append: "px" }};"
       >
+        {%- comment -%} Load cart-bundle.js only when bundle items are present {%- endcomment -%}
+        {%- assign has_bundle_items = false -%}
+        {%- for item in cart.items -%}
+          {%- if item.properties._bundle_type == 'kit' -%}
+            {%- assign has_bundle_items = true -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if has_bundle_items -%}
+          <script
+            type="module"
+            src="{{ 'cart-bundle.js' | asset_url }}"
+          ></script>
+        {%- endif -%}
+
         <table
           class="cart-items__table"
           role="table"
@@ -141,11 +156,19 @@
           </thead>
 
           <tbody role="rowgroup">
+            {% assign rendered_bundles = '' %}
             {% for item in cart.items %}
+              {%- comment -%} Bundle grouping: render a single summary row for the first occurrence of each bundle {%- endcomment -%}
+              {%- if item.properties._bundle_type == 'kit' and item.properties._bundle_ids != blank -%}
+                {%- unless rendered_bundles contains item.properties._bundle_ids -%}
+                  {%- assign rendered_bundles = rendered_bundles | append: item.properties._bundle_ids | append: '|' -%}
+                  {% render 'cart-bundle-item', bundle_item: item, cart: cart, context: context %}
+                {%- endunless -%}
+              {%- endif -%}
               <tr
                 id="CartItem-{{ item.key }}"
                 role="row"
-                class="cart-items__table-row{% if item.parent_relationship.parent != null %} cart-items__nested-line{% endif %}{% if context == 'drawer' %}{% unless item.unit_price_measurement %} cart-items__table-row--full-width-variants{% endunless %}{% endif %}"
+                class="cart-items__table-row{% if item.parent_relationship.parent != null %} cart-items__nested-line{% endif %}{% if context == 'drawer' %}{% unless item.unit_price_measurement %} cart-items__table-row--full-width-variants{% endunless %}{% endif %}{% if item.properties._bundle_type == 'kit' %} cart-items__bundle-member{% endif %}"
                 ref="cartItemRows[]"
                 data-parent-key="{{ item.parent_relationship.parent.key }}"
                 data-key="{{ item.key }}"
@@ -335,34 +358,36 @@
                     | default: true, allow_false: true
                   %}
                   <div class="cart-items__quantity-controls">
-                    {% render 'volume-pricing-info',
-                      variant: item.variant,
-                      unique_id: item.index,
-                      quantity: item.quantity
-                    %}
+                    {% unless item.properties._bundle_type == 'kit' %}
+                      {% render 'volume-pricing-info',
+                        variant: item.variant,
+                        unique_id: item.index,
+                        quantity: item.quantity
+                      %}
 
-                    {% render 'quantity-selector',
-                      product: item.product,
-                      variant: item.variant,
-                      in_cart_quantity: item.quantity,
-                      line_index: item.index,
-                      class: 'cart-primary-typography',
-                      can_update_quantity: can_update_quantity
-                    %}
+                      {% render 'quantity-selector',
+                        product: item.product,
+                        variant: item.variant,
+                        in_cart_quantity: item.quantity,
+                        line_index: item.index,
+                        class: 'cart-primary-typography',
+                        can_update_quantity: can_update_quantity
+                      %}
 
-                    <button
-                      class="button cart-items__remove"
-                      type="button"
-                      aria-label="{{ 'accessibility.remove_item' | t: title: item.title | escape }}"
-                      on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"
-                      {% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}
-                      {% if can_remove == false %}
-                        hidden
-                      {% endif %}
-                    >
-                      {{- 'icon-delete.svg' | inline_asset_content -}}
-                      <span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>
-                    </button>
+                      <button
+                        class="button cart-items__remove"
+                        type="button"
+                        aria-label="{{ 'accessibility.remove_item' | t: title: item.title | escape }}"
+                        on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"
+                        {% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}
+                        {% if can_remove == false %}
+                          hidden
+                        {% endif %}
+                      >
+                        {{- 'icon-delete.svg' | inline_asset_content -}}
+                        <span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>
+                      </button>
+                    {% endunless %}
                   </div>
                 </td>
                 <td

@@ -1,0 +1,201 @@
+{% doc %}
+  Renders a single grouped bundle summary row for the cart table.
+  Must be used inside a <tbody> context.
+
+  @param {object} bundle_item - The first cart item with _bundle_* properties (anchor line)
+  @param {object} cart - The global cart object
+  @param {string} [context] - Render context ('drawer' for drawer-specific styles)
+
+  @example
+  {% render 'cart-bundle-item', bundle_item: item, cart: cart, context: context %}
+{% enddoc %}
+
+{% stylesheet %}
+  /* Hide individual constituent lines — shown as a grouped bundle row instead */
+  .cart-items__bundle-member {
+    /* stylelint-disable-next-line declaration-no-important */
+    display: none !important;
+  }
+
+  bundle-cart-row-component {
+    display: contents;
+  }
+{% endstylesheet %}
+
+{%- liquid
+  assign bundle_ids_str = bundle_item.properties._bundle_ids
+  assign bundle_title = bundle_item.properties._bundle_title | default: 'Custom Bundle'
+  assign bundle_image = bundle_item.properties._bundle_image
+  assign bundle_link = bundle_item.properties._bundle_link
+  assign bundle_regular_price = bundle_item.properties._bundle_regular_price | times: 1
+  assign bundle_discounted_price = bundle_item.properties._bundle_discounted_price | times: 1
+
+  comment
+    Build list of constituent product titles by matching variant IDs
+  endcomment
+  assign constituent_titles = ''
+  for cart_item in cart.items
+    if cart_item.properties._bundle_type == 'kit' and cart_item.properties._bundle_ids == bundle_ids_str
+      assign item_label = cart_item.product.title
+      if cart_item.variant.title != 'Default Title'
+        assign item_label = item_label | append: ' — ' | append: cart_item.variant.title
+      endif
+      if constituent_titles == ''
+        assign constituent_titles = item_label
+      else
+        assign constituent_titles = constituent_titles | append: ', ' | append: item_label
+      endif
+    endif
+  endfor
+
+  comment
+    Bundle quantity: how many full sets are in the cart
+  endcomment
+  assign bundle_qty = bundle_item.quantity
+-%}
+
+<tr
+  id="CartBundleItem-{{ bundle_ids_str | replace: ',', '-' }}"
+  role="row"
+  class="cart-items__table-row cart-items__bundle-row"
+  ref="cartItemRows[]"
+  data-key="{{ bundle_item.key }}"
+  data-parent-key=""
+  data-bundle-ids="{{ bundle_ids_str | escape }}"
+>
+  <td
+    class="cart-items__media"
+    role="cell"
+    headers="productImage"
+  >
+    {%- if bundle_image != blank -%}
+      <a
+        href="{{ bundle_link | default: '#' }}"
+        class="cart-items__media-container"
+        style="--ratio:1;"
+      >
+        <img
+          src="{{ bundle_image }}"
+          alt="{{ bundle_title | escape }}"
+          width="120"
+          height="120"
+          loading="lazy"
+          class="cart-items__media-image"
+        >
+      </a>
+    {%- elsif bundle_item.image -%}
+      <a
+        href="{{ bundle_link | default: '#' }}"
+        class="cart-items__media-container"
+        style="--ratio:1;"
+      >
+        {{- bundle_item.image | image_url: width: 250 | image_tag: class: 'cart-items__media-image', alt: bundle_title -}}
+      </a>
+    {%- endif -%}
+  </td>
+
+  <td
+    class="cart-items__details cart-primary-typography"
+    role="cell"
+    headers="productInformation"
+  >
+    <div class="cart-items__product-info">
+      <div class="cart-items__title-row">
+        {%- if bundle_link != blank -%}
+          <a href="{{ bundle_link }}" class="cart-items__title">{{ bundle_title }}</a>
+        {%- else -%}
+          <span class="cart-items__title">{{ bundle_title }}</span>
+        {%- endif -%}
+      </div>
+      {%- if constituent_titles != '' -%}
+        <p style="font-size:var(--font-size--xs);color:rgb(var(--color-foreground-rgb)/0.6);margin:4px 0 0;">
+          {{- constituent_titles -}}
+        </p>
+      {%- endif -%}
+    </div>
+
+    <div class="cart-items__unit-price-wrapper">
+      <div class="bundle-cart-row__price-block">
+        {%- if bundle_regular_price > 0 and bundle_discounted_price > 0 and bundle_regular_price != bundle_discounted_price -%}
+          <s class="compare-at-price">{{- bundle_regular_price | money -}}</s>
+          <span>{{- bundle_discounted_price | money -}}</span>
+        {%- elsif bundle_discounted_price > 0 -%}
+          <span>{{- bundle_discounted_price | money -}}</span>
+        {%- else -%}
+          <span>{{- bundle_item.final_line_price | money -}}</span>
+        {%- endif -%}
+      </div>
+    </div>
+  </td>
+
+  <td
+    class="cart-items__quantity"
+    role="cell"
+    headers="quantity"
+  >
+    <bundle-cart-row-component
+      data-bundle-ids="{{ bundle_ids_str | escape }}"
+    >
+      <div class="cart-items__quantity-controls">
+        <div class="bundle-cart-row__qty">
+          <button
+            type="button"
+            class="bundle-cart-row__qty-btn"
+            data-role="bundle-qty-minus"
+            aria-label="Decrease bundle quantity"
+          >
+            &minus;
+          </button>
+          <input
+            type="number"
+            class="bundle-cart-row__qty-input"
+            data-role="bundle-qty-input"
+            value="{{ bundle_qty }}"
+            min="0"
+            aria-label="Bundle quantity"
+          >
+          <button
+            type="button"
+            class="bundle-cart-row__qty-btn"
+            data-role="bundle-qty-plus"
+            aria-label="Increase bundle quantity"
+          >
+            &plus;
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="bundle-cart-row__remove"
+          data-role="bundle-remove"
+          aria-label="Remove bundle from cart"
+        >
+          Remove
+        </button>
+
+        {%- if bundle_link != blank -%}
+          <a href="{{ bundle_link }}" class="bundle-cart-row__edit-link">Edit</a>
+        {%- endif -%}
+      </div>
+    </bundle-cart-row-component>
+  </td>
+
+  <td
+    class="cart-items__error hidden"
+    role="cell"
+    headers="quantity"
+  >
+  </td>
+
+  <td
+    class="cart-items__price cart-secondary-typography"
+    role="cell"
+    headers="productTotal"
+  >
+    {%- if bundle_discounted_price > 0 -%}
+      {{- bundle_discounted_price | times: bundle_qty | money -}}
+    {%- else -%}
+      {{- bundle_item.final_line_price | money -}}
+    {%- endif -%}
+  </td>
+</tr>

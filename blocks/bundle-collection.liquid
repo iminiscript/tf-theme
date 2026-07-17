@@ -1,0 +1,69 @@
+<bundle-collection-component
+  {{ block.shopify_attributes }}
+  data-section-id="{{ section.id }}"
+  data-block-id="{{ block.id }}"
+  class="bundle-collection"
+  data-skip-subtree-update
+>
+  {%- liquid
+    assign picker_collection = section.settings.collection
+    assign default_product = section.settings.default_product
+    if default_product == blank and picker_collection != blank
+      assign default_product = picker_collection.products.first
+    endif
+  -%}
+
+  {%- if picker_collection != blank and picker_collection.products.size > 0 -%}
+    <p class="bundle-collection__label">Choose a product:</p>
+    <div class="bundle-collection__strip">
+      {%- for product in picker_collection.products -%}
+        {%- liquid
+          assign is_active = false
+          if default_product != blank and product.id == default_product.id
+            assign is_active = true
+          elsif default_product == blank and forloop.first
+            assign is_active = true
+          endif
+        -%}
+        <button
+          type="button"
+          class="bundle-collection__thumb{% if is_active %} bundle-collection__thumb--active{% endif %}"
+          data-handle="{{ product.handle }}"
+          data-product-id="{{ product.id }}"
+          aria-label="{{ product.title | escape }}"
+          aria-pressed="{{ is_active }}"
+        >
+          <span class="bundle-collection__thumb-img-wrap">
+            {%- if product.featured_image -%}
+              {{
+                product.featured_image
+                | image_url: width: 120
+                | image_tag:
+                  width: 60,
+                  height: 60,
+                  loading: 'lazy',
+                  alt: product.featured_image.alt | default: product.title
+              }}
+            {%- else -%}
+              <span style="display:flex;align-items:center;justify-content:center;width:60px;height:60px;color:rgb(var(--color-foreground-rgb)/0.3);">
+                &nbsp;
+              </span>
+            {%- endif -%}
+          </span>
+          <span class="bundle-collection__thumb-name">{{ product.title }}</span>
+        </button>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <p class="bundle-collection__label" style="color:rgb(var(--color-foreground-rgb)/0.4);">
+      No collection selected. Configure this slot in the theme editor.
+    </p>
+  {%- endif -%}
+</bundle-collection-component>
+
+{% schema %}
+{
+  "name": "Bundle collection picker",
+  "settings": []
+}
+{% endschema %}

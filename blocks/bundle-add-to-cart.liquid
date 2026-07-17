@@ -1,0 +1,86 @@
+<bundle-add-to-cart-component
+  {{ block.shopify_attributes }}
+  data-discount-pct="{{ block.settings.discount_percentage }}"
+  data-bundle-name="{{ block.settings.bundle_name | escape }}"
+  data-button-label="{{ block.settings.button_label | escape }}"
+  {%- if block.settings.bundle_cart_image != blank -%}
+    data-bundle-image="{{ block.settings.bundle_cart_image | image_url: width: 400 }}"
+  {%- endif -%}
+  data-bundle-link="{{ block.settings.bundle_link | default: '' }}"
+  class="bundle-atc"
+>
+  <div class="bundle-atc__price">
+    <span
+      data-role="price-regular"
+      class="bundle-atc__price-regular"
+    ></span>
+    <span
+      data-role="price-discounted"
+      class="bundle-atc__price-discounted"
+    ></span>
+    <span
+      data-role="savings"
+      class="bundle-atc__price-savings"
+    ></span>
+  </div>
+
+  <button
+    type="button"
+    class="bundle-atc__button"
+    data-role="atc-button"
+    disabled
+  >
+    Select all items
+  </button>
+
+  <div
+    data-role="atc-error"
+    class="bundle-atc__error"
+  ></div>
+
+  {%- if block.settings.discount_percentage > 0 -%}
+    <p class="bundle-atc__notice">
+      {{ block.settings.discount_percentage }}% bundle discount applied
+    </p>
+  {%- endif -%}
+</bundle-add-to-cart-component>
+
+{% schema %}
+{
+  "name": "Bundle add to cart",
+  "settings": [
+    {
+      "type": "text",
+      "id": "bundle_name",
+      "label": "Bundle name",
+      "default": "Custom Bundle"
+    },
+    {
+      "type": "range",
+      "id": "discount_percentage",
+      "label": "Discount percentage",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 10
+    },
+    {
+      "type": "image_picker",
+      "id": "bundle_cart_image",
+      "label": "Bundle cart image"
+    },
+    {
+      "type": "url",
+      "id": "bundle_link",
+      "label": "Bundle edit link"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Add bundle to cart"
+    }
+  ]
+}
+{% endschema %}

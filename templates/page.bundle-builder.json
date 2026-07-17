@@ -1,0 +1,55 @@
+{
+  "sections": {
+    "bundle-hero": {
+      "type": "bundle-hero",
+      "settings": {
+        "heading": "Build Your Bundle",
+        "subheading": "<p>Choose one product per step and save with our bundle discount.</p>",
+        "show_steps": true,
+        "padding-block-start": 40,
+        "padding-block-end": 20
+      }
+    },
+    "bundle-slot-1": {
+      "type": "bundle-showcase",
+      "blocks": {
+        "picker-1": {
+          "type": "bundle-collection",
+          "settings": {}
+        }
+      },
+      "block_order": ["picker-1"],
+      "settings": {
+        "slot_label": "Step 1: Select your first item",
+        "show_variant_selectors": true,
+        "padding-block-start": 20,
+        "padding-block-end": 20
+      }
+    },
+    "bundle-slot-2": {
+      "type": "bundle-showcase",
+      "blocks": {
+        "picker-2": {
+          "type": "bundle-collection",
+          "settings": {}
+        },
+        "atc-1": {
+          "type": "bundle-add-to-cart",
+          "settings": {
+            "bundle_name": "Custom Bundle",
+            "discount_percentage": 10,
+            "button_label": "Add bundle to cart"
+          }
+        }
+      },
+      "block_order": ["picker-2", "atc-1"],
+      "settings": {
+        "slot_label": "Step 2: Select your second item",
+        "show_variant_selectors": true,
+        "padding-block-start": 20,
+        "padding-block-end": 40
+      }
+    }
+  },
+  "order": ["bundle-hero", "bundle-slot-1", "bundle-slot-2"]
+}

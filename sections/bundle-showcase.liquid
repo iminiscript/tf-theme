@@ -1,0 +1,233 @@
+{%- liquid
+  assign showcase_collection = section.settings.collection
+  assign showcase_product = section.settings.default_product
+
+  comment
+    If no default product selected, use first product in the collection
+  endcomment
+  if showcase_product == blank and showcase_collection != blank
+    assign showcase_product = showcase_collection.products.first
+  endif
+-%}
+
+{%- if showcase_product != blank -%}
+  {%- capture variant_data -%}
+    [
+    {%- for variant in showcase_product.variants -%}
+      {%- unless forloop.first -%},{%- endunless -%}
+      {
+        "id": {{ variant.id }},
+        "title": {{ variant.title | json }},
+        "price": {{ variant.price | default: 0 }},
+        "compare_at_price": {{ variant.compare_at_price | json }},
+        "available": {{ variant.available }},
+        "inventory_policy": {{ variant.inventory_policy | json }},
+        "requires_selling_plan": {{ variant.requires_selling_plan }},
+        "options_with_values": [
+          {%- for opt in variant.options_with_values -%}
+            {%- unless forloop.first -%},{%- endunless -%}
+            {"name": {{ opt.name | json }}, "value": {{ opt.value | json }}}
+          {%- endfor -%}
+        ]
+      }
+    {%- endfor -%}
+    ]
+  {%- endcapture -%}
+{%- else -%}
+  {%- assign variant_data = '[]' -%}
+{%- endif -%}
+
+<script
+  id="variants-{{ section.id }}"
+  type="application/json"
+>
+  {{ variant_data }}
+</script>
+
+<bundle-showcase-component
+  data-section-id="{{ section.id }}"
+  class="bundle-showcase spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <div class="page-width">
+    {%- if section.settings.slot_label != blank -%}
+      <p class="bundle-showcase__slot-label">{{ section.settings.slot_label | escape }}</p>
+    {%- endif -%}
+
+    <div class="bundle-showcase__inner">
+      {%- comment -%} Left: Product media {%- endcomment -%}
+      <div class="bundle-showcase__media">
+        {%- if showcase_product != blank and showcase_product.featured_image != blank -%}
+          {{
+            showcase_product.featured_image
+            | image_url: width: 800
+            | image_tag:
+              widths: '375,550,750,800',
+              sizes: '(min-width: 750px) 50vw, 100vw',
+              loading: 'lazy',
+              alt: showcase_product.featured_image.alt | default: showcase_product.title
+          }}
+        {%- else -%}
+          <div class="bundle-showcase__media-placeholder">
+            <span>No product selected</span>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Right: Product details + blocks {%- endcomment -%}
+      <div class="bundle-showcase__details">
+        {%- if showcase_product != blank -%}
+          <h2
+            class="bundle-showcase__product-title"
+            data-role="product-title"
+          >
+            {{ showcase_product.title }}
+          </h2>
+          <p
+            class="bundle-showcase__product-price"
+            data-role="product-price"
+          >
+            {%- if showcase_product.variants.first -%}
+              {{ showcase_product.variants.first.price | money }}
+            {%- endif -%}
+          </p>
+        {%- else -%}
+          <p
+            class="bundle-showcase__product-title"
+            data-role="product-title"
+          >
+            No product selected
+          </p>
+          <p
+            class="bundle-showcase__product-price"
+            data-role="product-price"
+          ></p>
+        {%- endif -%}
+
+        {%- comment -%} Variant selectors (hidden for single-variant products) {%- endcomment -%}
+        {%- if section.settings.show_variant_selectors and showcase_product != blank -%}
+          {%- unless showcase_product.has_only_default_variant -%}
+            <div class="bundle-showcase__variants">
+              {%- for option in showcase_product.options_with_values -%}
+                <div class="bundle-showcase__variant-option">
+                  <span class="bundle-showcase__variant-label">{{ option.name }}</span>
+                  <div class="bundle-showcase__variant-values">
+                    {%- for value in option.values -%}
+                      {%- liquid
+                        assign is_available = false
+                        assign matching_variant_id = nil
+                        for v in showcase_product.variants
+                          assign v_has_value = false
+                          if v.option1 == value or v.option2 == value or v.option3 == value
+                            assign v_has_value = true
+                          endif
+                          if v_has_value and matching_variant_id == nil
+                            assign matching_variant_id = v.id
+                          endif
+                          if v_has_value and v.available
+                            assign is_available = true
+                          endif
+                        endfor
+                        assign is_first = forloop.first
+                      -%}
+                      <button
+                        type="button"
+                        class="bundle-showcase__variant-btn{% unless is_available %} bundle-showcase__variant-btn--unavailable{% endunless %}{% if is_first %} bundle-showcase__variant-btn--active{% endif %}"
+                        data-option-name="{{ option.name | escape }}"
+                        data-option-value="{{ value | escape }}"
+                        data-variant-id="{{ matching_variant_id }}"
+                        {% unless is_available %}aria-disabled="true"{% endunless %}
+                      >
+                        {{ value }}
+                      </button>
+                    {%- endfor -%}
+                  </div>
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endunless -%}
+        {%- endif -%}
+
+        {%- comment -%} Theme blocks: collection picker + ATC {%- endcomment -%}
+        {% content_for 'blocks' %}
+      </div>
+    </div>
+  </div>
+</bundle-showcase-component>
+
+{% schema %}
+{
+  "name": "Bundle showcase",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Product collection"
+    },
+    {
+      "type": "product",
+      "id": "default_product",
+      "label": "Default product"
+    },
+    {
+      "type": "text",
+      "id": "slot_label",
+      "label": "Slot label",
+      "default": "Select your item"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_selectors",
+      "label": "Show variant selectors",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Padding top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "blocks": [
+    {
+      "type": "bundle-collection"
+    },
+    {
+      "type": "bundle-add-to-cart",
+      "limit": 1
+    },
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bundle showcase"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

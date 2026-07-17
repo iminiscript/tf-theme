@@ -1,0 +1,97 @@
+{{ 'bundle-builder.css' | asset_url | stylesheet_tag }}
+<script
+  type="module"
+  src="{{ 'bundle-builder.js' | asset_url }}"
+></script>
+
+<div
+  class="bundle-hero spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <h1 class="bundle-hero__heading">{{ section.settings.heading | escape }}</h1>
+    {%- endif -%}
+
+    {%- if section.settings.subheading != blank -%}
+      <div class="bundle-hero__subheading">{{ section.settings.subheading }}</div>
+    {%- endif -%}
+
+    {%- if section.settings.show_steps -%}
+      {%- assign showcase_sections = section.id | append: '' -%}
+      {%- comment -%}
+        Step count is informational — merchant sets slot count by adding bundle-showcase sections.
+        We render a fixed step indicator here that shows a generic flow.
+      {%- endcomment -%}
+      <ol class="bundle-hero__steps" aria-label="Bundle building steps">
+        <li class="bundle-hero__step">
+          <span class="bundle-hero__step-number">1</span>
+          <span>Choose your items</span>
+        </li>
+        <li class="bundle-hero__step">
+          <span class="bundle-hero__step-number">2</span>
+          <span>Select variants</span>
+        </li>
+        <li class="bundle-hero__step">
+          <span class="bundle-hero__step-number">3</span>
+          <span>Add bundle to cart</span>
+        </li>
+      </ol>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Bundle hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build Your Bundle"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p>Choose one product per step and save with our bundle discount.</p>"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_steps",
+      "label": "Show step indicators",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Padding top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bundle hero"
+    }
+  ]
+}
+{% endschema %}
