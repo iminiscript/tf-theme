@@ -1,0 +1,90 @@
+/* GWP Progress Bar — base styles driven by CSS custom properties */
+
+.gwp {
+  background: var(--gwp-bg, transparent);
+  padding: var(--gwp-pad, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.gwp__title {
+  font-size: var(--gwp-title-size, 14px);
+  color: var(--gwp-title-color, currentColor);
+  margin: 0;
+  font-weight: 600;
+}
+
+.gwp__track {
+  height: var(--gwp-bar-h, 8px);
+  border-radius: var(--gwp-bar-r, 10px);
+  background: var(--gwp-track, rgba(0, 0, 0, 0.1));
+  overflow: hidden;
+  width: 100%;
+}
+
+.gwp__fill {
+  height: var(--gwp-bar-h, 8px);
+  border-radius: var(--gwp-bar-r, 10px);
+  background: var(--gwp-fill, currentColor);
+  width: 0;
+  transition: width 0.3s ease;
+}
+
+.gwp__message,
+.gwp__success {
+  font-size: var(--gwp-text-size, 12px);
+  color: var(--gwp-text-color, currentColor);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.gwp__badge {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  font-style: italic;
+}
+
+/* ── Cart line locking ──────────────────────────────────────────────────────
+   Selectors confirmed from reading snippets/cart-products.liquid and
+   snippets/quantity-selector.liquid:
+   - Row wrapper: tr.cart-items__table-row[data-key]
+   - Quantity stepper: direct-child <div class="quantity-selector-wrapper">
+     (rendered by {% render 'quantity-selector' %}; wrapper div is direct child)
+   - Custom element: <cart-quantity-selector-component class="quantity-selector">
+     (inside the wrapper — also hidden via quantity-selector tag for safety)
+   - Remove button: <button class="button cart-items__remove">
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* Hide quantity stepper wrapper (the actual direct child rendered by quantity-selector snippet) */
+tr[data-is-gwp='true'] .cart-items__quantity-controls > .quantity-selector-wrapper {
+  display: none !important;
+}
+
+/* belt-and-suspenders: also target the custom element tag directly */
+tr[data-is-gwp='true'] .cart-items__quantity-controls > quantity-selector {
+  display: none !important;
+}
+
+/* Hide remove button */
+tr[data-is-gwp='true'] .cart-items__quantity-controls > .cart-items__remove {
+  display: none !important;
+}
+
+/* ── Processing state ───────────────────────────────────────────────────── */
+
+[data-processing] gwp-progress-bar .gwp__fill {
+  animation: gwp-pulse 1s ease infinite alternate;
+}
+
+@keyframes gwp-pulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.5;
+  }
+}

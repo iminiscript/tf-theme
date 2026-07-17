@@ -257,6 +257,10 @@
   </div>
 </div>
 
+{%- unless skip_gwp -%}
+  {%- render 'gwp-progress-bar' -%}
+{%- endunless -%}
+
 <div class="cart__ctas">
   <button
     type="submit"

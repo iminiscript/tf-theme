@@ -1,0 +1,81 @@
+{%- if settings.enable_gwp -%}
+  {%- liquid
+    assign gwp_threshold_cents = settings.gwp_threshold | times: 100
+    assign gwp_variant_id = settings.gwp_product.selected_or_first_available_variant.id
+
+    assign cart_subtotal = 0
+    for item in cart.items
+      if item.properties._isGWP == blank
+        assign cart_subtotal = cart_subtotal | plus: item.final_line_price
+      endif
+    endfor
+
+    if gwp_threshold_cents > 0
+      assign progress_pct = cart_subtotal | times: 100.0 | divided_by: gwp_threshold_cents | at_most: 100
+    else
+      assign progress_pct = 0
+    endif
+
+    assign threshold_met = false
+    if cart_subtotal >= gwp_threshold_cents
+      assign threshold_met = true
+    endif
+  -%}
+
+  <gwp-progress-bar
+    class="gwp"
+    data-gwp="wrapper"
+    data-variant-id="{{ gwp_variant_id }}"
+    data-threshold="{{ gwp_threshold_cents }}"
+    style="
+      --gwp-bg: {{ settings.gwp_bg_color }};
+      --gwp-track: {{ settings.gwp_track_color }};
+      --gwp-fill: {{ settings.gwp_fill_color }};
+      --gwp-bar-h: {{ settings.gwp_bar_height }}px;
+      --gwp-bar-r: {{ settings.gwp_bar_radius }}px;
+      --gwp-title-size: {{ settings.gwp_title_size }}px;
+      --gwp-title-color: {{ settings.gwp_title_color }};
+      --gwp-text-size: {{ settings.gwp_text_size }}px;
+      --gwp-text-color: {{ settings.gwp_text_color }};
+      --gwp-pad: {{ settings.gwp_padding }}px;
+    "
+  >
+    {%- if settings.gwp_title != blank -%}
+      <p class="gwp__title">{{ settings.gwp_title }}</p>
+    {%- endif -%}
+
+    <div class="gwp__track">
+      <div
+        class="gwp__fill"
+        data-gwp="fill"
+        style="width: {{ progress_pct }}%"
+      ></div>
+    </div>
+
+    <p
+      class="gwp__message"
+      data-gwp="next-text"
+      {%- if threshold_met %} hidden{%- endif %}
+    >
+      {{ settings.gwp_progress_prefix }}
+      <span data-gwp="amount">
+        {{- cart_subtotal | times: -1 | plus: gwp_threshold_cents | money -}}
+      </span>
+      {{ settings.gwp_progress_text }}
+    </p>
+
+    <p
+      class="gwp__success"
+      data-gwp="success-text"
+      {%- unless threshold_met %} hidden{%- endunless %}
+    >
+      {{ settings.gwp_success_text }}
+    </p>
+  </gwp-progress-bar>
+
+  {{ 'gwp.css' | asset_url | stylesheet_tag }}
+  <script
+    type="module"
+    src="{{ 'gwp.js' | asset_url }}"
+  ></script>
+{%- endif -%}

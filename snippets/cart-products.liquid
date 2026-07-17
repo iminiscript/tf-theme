@@ -149,6 +149,7 @@
                 ref="cartItemRows[]"
                 data-parent-key="{{ item.parent_relationship.parent.key }}"
                 data-key="{{ item.key }}"
+                {%- if item.properties._isGWP != blank %} data-is-gwp="true"{%- endif %}
               >
                 <td
                   class="cart-items__media"
@@ -335,6 +336,9 @@
                     | default: true, allow_false: true
                   %}
                   <div class="cart-items__quantity-controls">
+                    {%- if item.properties._isGWP != blank -%}
+                      <span class="gwp__badge">Free gift</span>
+                    {%- endif -%}
                     {% render 'volume-pricing-info',
                       variant: item.variant,
                       unique_id: item.index,
