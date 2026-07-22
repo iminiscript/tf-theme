@@ -128,11 +128,17 @@
             "padding-inline-end": 0
           },
           "blocks": {}
+        },
+        "sms_signup": {
+          "type": "postscript-sms-signup",
+          "settings": {},
+          "blocks": {}
         }
       },
       "block_order": [
         "group_H6VpwJ",
-        "email_signup_crihX7"
+        "email_signup_crihX7",
+        "sms_signup"
       ],
       "name": "t:names.footer",
       "settings": {

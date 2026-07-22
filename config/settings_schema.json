@@ -2249,5 +2249,28 @@
         "default": 12
       }
     ]
+  },
+  {
+    "name": "Postscript SMS",
+    "settings": [
+      {
+        "type": "text",
+        "id": "postscript_shop_id",
+        "label": "Shop ID",
+        "info": "Found in your Postscript dashboard. Required for SMS back-in-stock on product pages."
+      },
+      {
+        "type": "text",
+        "id": "postscript_subscribe_endpoint",
+        "label": "Subscribe endpoint URL",
+        "info": "Your proxy server URL that forwards sign-ups to Postscript. Required for the footer SMS signup form."
+      },
+      {
+        "type": "text",
+        "id": "postscript_keyword_id",
+        "label": "Keyword ID (kw_...)",
+        "info": "API keyword identifier from Postscript in kw_... format. Get it from GET /api/v2/keywords — not the numeric dashboard ID."
+      }
+    ]
   }
 ]

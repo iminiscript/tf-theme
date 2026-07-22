@@ -1,0 +1,140 @@
+{% doc %}
+  Renders the Postscript SMS opt-in form for the footer.
+
+  Reads the proxy endpoint and keyword ID from global theme settings.
+  Renders nothing (shows an editor-only notice) when either setting is blank.
+
+  No parameters — all configuration comes from settings.postscript_subscribe_endpoint
+  and settings.postscript_keyword_id.
+
+  @example
+    {% render 'postscript-sms-form' %}
+{% enddoc %}
+
+{%- if settings.postscript_subscribe_endpoint != blank and settings.postscript_keyword_id != blank -%}
+  <postscript-sms-form
+    class="sms-form"
+    data-endpoint="{{ settings.postscript_subscribe_endpoint | escape }}"
+    data-keyword-id="{{ settings.postscript_keyword_id | escape }}"
+  >
+    <form
+      ref="form"
+      on:submit="/handleSubmit"
+      class="sms-form__form"
+      novalidate
+    >
+      <div class="sms-form__input-group">
+        <label class="visually-hidden" for="postscript-phone-input">Phone number</label>
+        <input
+          ref="phoneInput"
+          id="postscript-phone-input"
+          class="sms-form__input"
+          type="tel"
+          name="phone"
+          placeholder="Enter your phone number"
+          autocomplete="tel"
+          required
+        >
+        <button
+          ref="submitButton"
+          type="submit"
+          class="sms-form__button button"
+        >
+          Subscribe
+        </button>
+      </div>
+
+      <div
+        ref="successMsg"
+        class="sms-form__message sms-form__message--success"
+        aria-live="assertive"
+        role="status"
+        aria-atomic="true"
+      ></div>
+      <div
+        ref="errorMsg"
+        class="sms-form__message sms-form__message--error"
+        aria-live="assertive"
+        role="alert"
+        aria-atomic="true"
+      ></div>
+    </form>
+  </postscript-sms-form>
+
+  <script type="module" src="{{ 'postscript-sms.js' | asset_url }}"></script>
+
+{%- elsif request.design_mode -%}
+  <div class="sms-form sms-form--unconfigured">
+    <p>SMS signup form: configure <em>Subscribe endpoint URL</em> and <em>Keyword ID</em> in <strong>Customize &rsaquo; Theme settings &rsaquo; Postscript SMS</strong> to activate this form.</p>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .sms-form {
+    width: 100%;
+  }
+
+  .sms-form__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs, 8px);
+  }
+
+  .sms-form__input-group {
+    display: flex;
+    gap: var(--gap-xs, 8px);
+    flex-wrap: wrap;
+  }
+
+  .sms-form__input {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding-block: var(--padding-sm, 10px);
+    padding-inline: var(--padding-md, 14px);
+    border: var(--input-border-width, 1px) solid var(--color-input-border, currentColor);
+    border-radius: var(--inputs-border-radius, 4px);
+    background-color: var(--color-input-background, transparent);
+    color: var(--color-input-text, currentColor);
+    font-family: inherit;
+    font-size: inherit;
+    line-height: 1.5;
+  }
+
+  .sms-form__input::placeholder {
+    opacity: 0.6;
+  }
+
+  .sms-form__input:focus {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .sms-form__button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .sms-form__message {
+    font-size: 0.875em;
+    min-height: 1.25em;
+  }
+
+  .sms-form__message--success {
+    color: var(--color-success, #2e7d32);
+  }
+
+  .sms-form__message--error {
+    color: var(--color-error, #c62828);
+  }
+
+  .sms-form--unconfigured {
+    padding: 12px;
+    border: 1px dashed currentColor;
+    opacity: 0.6;
+    font-size: 0.875em;
+  }
+
+  .sms-form--unconfigured p {
+    margin: 0;
+  }
+{% endstylesheet %}

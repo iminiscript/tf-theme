@@ -239,6 +239,56 @@
         {%- endif -%}
       {%- endform -%}
     </product-form-component>
+
+    {%- if settings.postscript_shop_id != blank -%}
+      <div
+        class="ps-bis{% if can_add_to_cart %} ps-bis--hidden{% endif %}"
+        data-can-add="{{ can_add_to_cart }}"
+      >
+        <div id="ps__bis_target_container"></div>
+        <button
+          type="button"
+          class="button ps-bis__fallback"
+          ref="postscriptBisFallback"
+        >
+          Notify me via text when back in stock
+        </button>
+      </div>
+
+      <script async src="https://sdk.postscript.io/sdk.bundle.js?shopId={{ settings.postscript_shop_id }}"></script>
+
+      <script>
+        (function () {
+          var container = document.getElementById('ps__bis_target_container');
+          if (!container) return;
+          var bisWrapper = container.closest('.ps-bis');
+          if (!bisWrapper) return;
+          var fallback = bisWrapper.querySelector('.ps-bis__fallback');
+
+          // Toggle BIS container visibility when the selected variant changes
+          document.addEventListener('variant:updated', function (event) {
+            var detail = event && event.detail;
+            var available = detail && detail.variant && detail.variant.available;
+            if (available) {
+              bisWrapper.classList.add('ps-bis--hidden');
+            } else {
+              bisWrapper.classList.remove('ps-bis--hidden');
+            }
+          });
+
+          // Hide the theme fallback CTA once the Postscript SDK renders its widget
+          if (fallback) {
+            var observer = new MutationObserver(function () {
+              if (container.childNodes.length > 0) {
+                fallback.style.display = 'none';
+              }
+            });
+            observer.observe(container, { childList: true });
+          }
+        })();
+      </script>
+    {%- endif -%}
+
   {%- else -%}
     <div class="product-form-buttons">
       <button
@@ -381,6 +431,18 @@
 {% endif %}
 
 {% render 'buy-buttons-styles' %}
+
+{% stylesheet %}
+  .ps-bis--hidden {
+    display: none;
+  }
+
+  .ps-bis {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs, 8px);
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
