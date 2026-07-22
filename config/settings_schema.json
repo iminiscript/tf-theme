@@ -2116,5 +2116,149 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "Gift with purchase",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "enable_gwp",
+        "label": "Enable gift with purchase",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_gwp_pdp",
+        "label": "Show progress message on product pages",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Gift & threshold"
+      },
+      {
+        "type": "product",
+        "id": "gwp_product",
+        "label": "Free gift product",
+        "info": "Set this product to $0 or back it with an automatic discount in Shopify admin"
+      },
+      {
+        "type": "number",
+        "id": "gwp_threshold",
+        "label": "Spend threshold (dollars)",
+        "default": 100
+      },
+      {
+        "type": "header",
+        "content": "Messages"
+      },
+      {
+        "type": "text",
+        "id": "gwp_progress_prefix",
+        "label": "Progress message prefix",
+        "default": "You're"
+      },
+      {
+        "type": "text",
+        "id": "gwp_progress_text",
+        "label": "Progress message suffix",
+        "default": "away from your free gift"
+      },
+      {
+        "type": "text",
+        "id": "gwp_success_text",
+        "label": "Unlocked message",
+        "default": "You've unlocked your free gift!"
+      },
+      {
+        "type": "header",
+        "content": "Appearance"
+      },
+      {
+        "type": "text",
+        "id": "gwp_title",
+        "label": "Bar heading"
+      },
+      {
+        "type": "range",
+        "id": "gwp_title_size",
+        "label": "Heading size",
+        "min": 10,
+        "max": 32,
+        "step": 1,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "color",
+        "id": "gwp_title_color",
+        "label": "Heading color",
+        "default": "#000000"
+      },
+      {
+        "type": "range",
+        "id": "gwp_text_size",
+        "label": "Message text size",
+        "min": 10,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 13
+      },
+      {
+        "type": "color",
+        "id": "gwp_text_color",
+        "label": "Message text color",
+        "default": "#000000"
+      },
+      {
+        "type": "color",
+        "id": "gwp_bg_color",
+        "label": "Background color",
+        "default": "#f5f5f5"
+      },
+      {
+        "type": "color",
+        "id": "gwp_track_color",
+        "label": "Bar track color",
+        "default": "#e0e0e0"
+      },
+      {
+        "type": "color",
+        "id": "gwp_fill_color",
+        "label": "Bar fill color",
+        "default": "#000000"
+      },
+      {
+        "type": "range",
+        "id": "gwp_bar_height",
+        "label": "Bar height",
+        "min": 2,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 6
+      },
+      {
+        "type": "range",
+        "id": "gwp_bar_radius",
+        "label": "Bar corner radius",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "gwp_padding",
+        "label": "Wrapper padding",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 12
+      }
+    ]
   }
 ]
