@@ -2116,5 +2116,161 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "Gift with purchase",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "The selected gift product must be priced at $0, or covered by a Shopify automatic discount — the theme adds the line but does not zero the price."
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_gwp",
+        "label": "Enable gift with purchase",
+        "default": false
+      },
+      {
+        "type": "product",
+        "id": "gwp_product",
+        "label": "Gift product"
+      },
+      {
+        "type": "number",
+        "id": "gwp_threshold",
+        "label": "Spend threshold (dollars)",
+        "default": 50
+      },
+      {
+        "type": "text",
+        "id": "gwp_progress_prefix",
+        "label": "Progress message prefix",
+        "default": "You're"
+      },
+      {
+        "type": "text",
+        "id": "gwp_progress_text",
+        "label": "Progress message suffix",
+        "default": "away from your free gift"
+      },
+      {
+        "type": "text",
+        "id": "gwp_success_text",
+        "label": "Success message",
+        "default": "You've unlocked your free gift!"
+      },
+      {
+        "type": "text",
+        "id": "gwp_title",
+        "label": "Progress bar title"
+      },
+      {
+        "type": "header",
+        "content": "Appearance"
+      },
+      {
+        "type": "range",
+        "id": "gwp_title_size",
+        "label": "Title font size",
+        "min": 10,
+        "max": 32,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "color",
+        "id": "gwp_title_color",
+        "label": "Title color",
+        "default": "#000000"
+      },
+      {
+        "type": "range",
+        "id": "gwp_text_size",
+        "label": "Message font size",
+        "min": 10,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 12
+      },
+      {
+        "type": "color",
+        "id": "gwp_text_color",
+        "label": "Message color",
+        "default": "#000000"
+      },
+      {
+        "type": "color",
+        "id": "gwp_bg_color",
+        "label": "Background color",
+        "default": "#f5f5f5"
+      },
+      {
+        "type": "color",
+        "id": "gwp_track_color",
+        "label": "Bar track color",
+        "default": "#e0e0e0"
+      },
+      {
+        "type": "color",
+        "id": "gwp_fill_color",
+        "label": "Bar fill color",
+        "default": "#000000"
+      },
+      {
+        "type": "range",
+        "id": "gwp_bar_height",
+        "label": "Bar height",
+        "min": 2,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 8
+      },
+      {
+        "type": "range",
+        "id": "gwp_bar_radius",
+        "label": "Bar corner radius",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 10
+      },
+      {
+        "type": "range",
+        "id": "gwp_padding",
+        "label": "Wrapper padding",
+        "min": 0,
+        "max": 32,
+        "step": 2,
+        "unit": "px",
+        "default": 12
+      }
+    ]
+  },
+  {
+    "name": "Postscript SMS",
+    "settings": [
+      {
+        "type": "text",
+        "id": "postscript_shop_id",
+        "label": "Shop ID",
+        "info": "Found in your Postscript dashboard. Required for SMS back-in-stock on product pages."
+      },
+      {
+        "type": "text",
+        "id": "postscript_subscribe_endpoint",
+        "label": "Subscribe endpoint URL",
+        "info": "Your proxy server URL that forwards sign-ups to Postscript. Required for the footer SMS signup form."
+      },
+      {
+        "type": "text",
+        "id": "postscript_keyword_id",
+        "label": "Keyword ID (kw_...)",
+        "info": "API keyword identifier from Postscript in kw_... format. Get it from GET /api/v2/keywords — not the numeric dashboard ID."
+      }
+    ]
   }
 ]
