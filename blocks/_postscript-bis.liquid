@@ -1,0 +1,60 @@
+{{ block.shopify_attributes }}
+<div class="postscript-bis-block">
+  {%- comment -%}
+    Postscript back-in-stock block.
+    Place this block inside the _product-details block via the theme editor,
+    between the variant-picker and buy-buttons blocks, on out-of-stock products.
+
+    The SDK populates #ps__bis_target_container with the notify-me-by-text form.
+    The fallback CTA is visible until (or if) the SDK widget renders.
+  {%- endcomment -%}
+
+  <p class="postscript-bis-block__fallback">
+    {{ block.settings.fallback_cta_text | default: 'Notify me via text when back in stock' }}
+  </p>
+
+  <div id="ps__bis_target_container"></div>
+</div>
+
+{%- if block.settings.shop_id != blank -%}
+  <script async src="https://sdk.postscript.io/sdk.bundle.js?shopId={{ block.settings.shop_id | escape }}"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .postscript-bis-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .postscript-bis-block__fallback {
+    margin: 0;
+    font-size: 0.9375em;
+    color: rgb(var(--color-foreground-rgb) / 0.75);
+  }
+
+  /* Hide fallback once the SDK has populated the container */
+  .postscript-bis-block:has(#ps__bis_target_container:not(:empty)) > .postscript-bis-block__fallback {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "SMS back-in-stock",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "shop_id",
+      "label": "Postscript shop ID (public)"
+    },
+    {
+      "type": "text",
+      "id": "fallback_cta_text",
+      "label": "Fallback CTA text",
+      "default": "Notify me via text when back in stock"
+    }
+  ]
+}
+{% endschema %}

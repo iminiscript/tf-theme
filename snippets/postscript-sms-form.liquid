@@ -1,0 +1,60 @@
+{% doc %}
+  Renders the Postscript SMS opt-in form inside a <postscript-sms-form> custom element.
+  The custom element reads proxy settings from data attributes and handles submit client-side.
+
+  @param {string} endpoint - The first-party proxy URL (from block.settings.subscribe_endpoint)
+  @param {string} keyword_id - The Postscript public keyword ID, e.g. kw_... (from block.settings.keyword_id)
+  @param {string} [heading] - Optional heading text displayed above the form
+  @param {string} [placeholder] - Input placeholder text (default: 'Enter phone number')
+  @param {string} [button_label] - Submit button label (default: 'Subscribe')
+{% enddoc %}
+
+<postscript-sms-form
+  class="postscript-sms-form"
+  data-endpoint="{{ endpoint | escape }}"
+  data-keyword-id="{{ keyword_id | escape }}"
+>
+  {%- if heading != blank -%}
+    <p class="postscript-sms-form__heading">{{ heading | escape }}</p>
+  {%- endif -%}
+
+  <form
+    class="postscript-sms-form__form"
+    on:submit="/handleSubmit"
+    novalidate
+  >
+    <div class="postscript-sms-form__field">
+      <label
+        for="postscript-sms-phone-{{ block.id }}"
+        class="postscript-sms-form__label visually-hidden"
+      >
+        Phone number
+      </label>
+      <input
+        id="postscript-sms-phone-{{ block.id }}"
+        ref="phoneInput"
+        class="postscript-sms-form__input"
+        type="tel"
+        name="phone"
+        placeholder="{{ placeholder | default: 'Enter phone number' | escape }}"
+        autocomplete="tel"
+        inputmode="tel"
+        required
+      >
+      <button
+        ref="submitButton"
+        class="postscript-sms-form__button button"
+        type="submit"
+      >
+        {{ button_label | default: 'Subscribe' | escape }}
+      </button>
+    </div>
+  </form>
+
+  <div
+    ref="liveRegion"
+    class="postscript-sms-form__status"
+    aria-live="polite"
+    aria-atomic="true"
+  ></div>
+</postscript-sms-form>

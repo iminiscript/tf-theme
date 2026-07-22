@@ -1,0 +1,129 @@
+{{ block.shopify_attributes }}
+<div
+  class="postscript-sms-block spacing-style"
+  style="{% render 'spacing-style', settings: block.settings %}"
+>
+  {%- render 'postscript-sms-form',
+    heading: block.settings.heading,
+    placeholder: block.settings.placeholder,
+    button_label: block.settings.button_label,
+    endpoint: block.settings.subscribe_endpoint,
+    keyword_id: block.settings.keyword_id
+  -%}
+</div>
+
+<script type="module" src="{{ 'postscript-sms.js' | asset_url }}"></script>
+
+{% stylesheet %}
+  .postscript-sms-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .postscript-sms-form {
+    display: block;
+  }
+
+  .postscript-sms-form__heading {
+    margin: 0 0 8px;
+    font-weight: var(--font-heading--weight);
+  }
+
+  .postscript-sms-form__form {
+    margin: 0;
+  }
+
+  .postscript-sms-form__field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .postscript-sms-form__input {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 10px 14px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.3);
+    border-radius: var(--input-border-radius, 4px);
+    background: transparent;
+    color: rgb(var(--color-foreground-rgb));
+    font-size: inherit;
+    line-height: 1.4;
+  }
+
+  .postscript-sms-form__input::placeholder {
+    color: rgb(var(--color-foreground-rgb) / 0.5);
+  }
+
+  .postscript-sms-form__button {
+    white-space: nowrap;
+  }
+
+  .postscript-sms-form__status {
+    min-height: 1.25em;
+    font-size: 0.875em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "SMS signup",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Get SMS updates"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Input placeholder",
+      "default": "Enter phone number"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "text",
+      "id": "subscribe_endpoint",
+      "label": "Proxy endpoint URL"
+    },
+    {
+      "type": "text",
+      "id": "keyword_id",
+      "label": "Postscript keyword ID (kw_...)"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ]
+}
+{% endschema %}
