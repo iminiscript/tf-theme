@@ -1,0 +1,200 @@
+{%- liquid
+  assign heading = block.settings.heading
+  assign placeholder_text = block.settings.placeholder_text
+  assign button_text = block.settings.button_text
+  assign success_message = block.settings.success_message
+  assign error_message = block.settings.error_message
+  assign subscribe_endpoint = block.settings.subscribe_endpoint
+  assign keyword_id = block.settings.keyword_id
+-%}
+
+<postscript-sms-form
+  {{ block.shopify_attributes }}
+  class="postscript-sms-form"
+  data-endpoint="{{ subscribe_endpoint | escape }}"
+  data-keyword-id="{{ keyword_id | escape }}"
+  data-success-message="{{ success_message | escape }}"
+  data-error-message="{{ error_message | escape }}"
+>
+  {%- if heading != blank -%}
+    <p class="postscript-sms-form__heading">{{ heading | escape }}</p>
+  {%- endif -%}
+
+  <form
+    class="postscript-sms-form__form"
+    on:submit="/handleSubmit"
+    novalidate
+  >
+    <div class="postscript-sms-form__field">
+      <label for="postscript-phone-{{ block.id }}" class="postscript-sms-form__label visually-hidden">
+        Phone number
+      </label>
+      <input
+        id="postscript-phone-{{ block.id }}"
+        ref="phoneInput"
+        type="tel"
+        inputmode="numeric"
+        autocomplete="tel-national"
+        class="postscript-sms-form__input"
+        placeholder="{{ placeholder_text | escape }}"
+        aria-label="Phone number"
+        aria-describedby="postscript-status-{{ block.id }}"
+        on:input="/handlePhoneInput"
+      >
+    </div>
+
+    <button
+      ref="submitButton"
+      type="submit"
+      class="postscript-sms-form__button button"
+    >
+      {{ button_text | escape }}
+    </button>
+  </form>
+
+  <div
+    id="postscript-status-{{ block.id }}"
+    ref="status"
+    class="postscript-sms-form__status"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  ></div>
+</postscript-sms-form>
+
+<script type="module" src="{{ 'postscript-sms.js' | asset_url }}"></script>
+
+{% stylesheet %}
+.postscript-sms-form {
+  display: block;
+  width: 100%;
+}
+
+.postscript-sms-form__heading {
+  margin: 0 0 var(--gap-sm, 0.75rem);
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgb(var(--color-foreground-rgb));
+}
+
+.postscript-sms-form__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs, 0.5rem);
+
+  @media screen and (min-width: 750px) {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.postscript-sms-form__field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.postscript-sms-form__input {
+  display: block;
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: rgb(var(--color-input-text-rgb, var(--color-foreground-rgb)));
+  background-color: rgb(var(--color-input-background-rgb, var(--color-background-rgb)));
+  border: 1px solid rgb(var(--color-input-border-rgb, var(--color-border-rgb)));
+  border-radius: var(--input-border-radius, 4px);
+  transition: border-color 0.15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+
+  &:focus {
+    outline: 2px solid rgb(var(--color-focus-rgb, var(--color-foreground-rgb)));
+    outline-offset: 2px;
+    border-color: rgb(var(--color-focus-rgb, var(--color-foreground-rgb)));
+  }
+
+  &[aria-invalid="true"] {
+    border-color: rgb(var(--color-error-rgb, 204 0 0));
+  }
+}
+
+.postscript-sms-form__button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.postscript-sms-form__status {
+  margin-top: var(--gap-xs, 0.5rem);
+  font-size: 0.875rem;
+  min-height: 1.25em;
+}
+
+.postscript-sms-form__status--success {
+  color: rgb(var(--color-success-rgb, 0 128 0));
+}
+
+.postscript-sms-form__status--error {
+  color: rgb(var(--color-error-rgb, 204 0 0));
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "SMS signup form",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Get SMS updates"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_text",
+      "label": "Input placeholder",
+      "default": "Your phone number"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Subscribe"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "You're subscribed!"
+    },
+    {
+      "type": "text",
+      "id": "error_message",
+      "label": "Error message",
+      "default": "Something went wrong. Please try again."
+    },
+    {
+      "type": "header",
+      "content": "Postscript connection"
+    },
+    {
+      "type": "text",
+      "id": "subscribe_endpoint",
+      "label": "Proxy endpoint URL",
+      "info": "The URL of your deployed middleware proxy (e.g. https://your-proxy.domain/subscribe). See scripts/postscript-proxy/SETUP.md for setup instructions."
+    },
+    {
+      "type": "text",
+      "id": "keyword_id",
+      "label": "Postscript keyword ID",
+      "info": "Your public keyword ID starting with kw_… (from GET /api/v2/keywords, not the numeric dashboard ID)."
+    }
+  ],
+  "presets": [
+    {
+      "name": "SMS signup form",
+      "category": "Forms"
+    }
+  ]
+}
+{% endschema %}

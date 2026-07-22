@@ -1,0 +1,12 @@
+# Cloudflare Worker: Postscript SMS subscribe middleware
+#
+# Deploy:
+#   wrangler deploy               (from this directory)
+#
+# Set secret API key (do NOT hardcode it here):
+#   wrangler secret put POSTSCRIPT_API_KEY
+#   (paste the sk_… key when prompted)
+
+name = "<store>-sms-subscribe"
+main = "src/index.mjs"
+compatibility_date = "2026-07-01"

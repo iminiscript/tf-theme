@@ -1,0 +1,104 @@
+{%- liquid
+  assign shop_id = block.settings.shop_id
+  assign notify_fallback_text = block.settings.notify_fallback_text
+-%}
+
+<div {{ block.shopify_attributes }} class="postscript-bis">
+  {%- if shop_id != blank -%}
+    <script async src="https://sdk.postscript.io/sdk.bundle.js?shopId={{ shop_id | escape }}"></script>
+  {%- endif -%}
+
+  <div id="ps__bis_target_container" class="postscript-bis__container"></div>
+
+  <p class="postscript-bis__fallback">
+    {{ notify_fallback_text | escape }}
+  </p>
+</div>
+
+<script>
+  (function () {
+    var container = document.getElementById('ps__bis_target_container');
+    var fallback = container && container.parentElement
+      ? container.parentElement.querySelector('.postscript-bis__fallback')
+      : null;
+
+    if (!container || !fallback) return;
+
+    function hideFallbackIfSdkLoaded() {
+      if (container.children.length > 0) {
+        fallback.hidden = true;
+        return true;
+      }
+      return false;
+    }
+
+    // Check immediately on DOMContentLoaded in case SDK was already ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        if (hideFallbackIfSdkLoaded()) return;
+        pollForSdk();
+      });
+    } else {
+      if (!hideFallbackIfSdkLoaded()) {
+        pollForSdk();
+      }
+    }
+
+    function pollForSdk() {
+      var attempts = 0;
+      var maxAttempts = 20; // poll for up to ~4 seconds
+      var interval = setInterval(function () {
+        attempts++;
+        if (hideFallbackIfSdkLoaded() || attempts >= maxAttempts) {
+          clearInterval(interval);
+        }
+      }, 200);
+    }
+  })();
+</script>
+
+{% stylesheet %}
+.postscript-bis {
+  display: block;
+  width: 100%;
+}
+
+.postscript-bis__container {
+  width: 100%;
+}
+
+.postscript-bis__fallback {
+  margin: 0;
+  padding: 0.75rem 0;
+  font-size: 0.875rem;
+  color: rgb(var(--color-foreground-rgb));
+  opacity: 0.75;
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "SMS back in stock",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "shop_id",
+      "label": "Postscript shop ID",
+      "info": "Your Postscript shop ID, used to load the back-in-stock SDK widget."
+    },
+    {
+      "type": "text",
+      "id": "notify_fallback_text",
+      "label": "Fallback CTA text",
+      "default": "Notify me via text when back in stock"
+    }
+  ],
+  "presets": [
+    {
+      "name": "SMS back in stock",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}
