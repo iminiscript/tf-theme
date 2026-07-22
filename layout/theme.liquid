@@ -47,6 +47,9 @@
     {% endif %}
 
     {{ content_for_header }}
+
+    {%- render 'ab-test-anti-flicker' -%}
+    <script type="module" src="{{ 'ab-test.js' | asset_url }}"></script>
   </head>
 
   <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">

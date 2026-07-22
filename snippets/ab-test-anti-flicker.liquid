@@ -1,0 +1,19 @@
+<script>
+  (function () {
+    // Hide the document immediately to prevent flash of unstyled variant content.
+    document.documentElement.style.visibility = 'hidden';
+
+    // Unconditional safety timeout: always restore visibility within 300ms
+    // even if ab-test.js fails to load or throws an error.
+    var timeout = setTimeout(function () {
+      document.documentElement.style.visibility = '';
+    }, 300);
+
+    // Early-cleanup path: ab-test.js dispatches this event after applying
+    // the body class, so we restore visibility as soon as the variant is set.
+    document.addEventListener('ab-test:assigned', function () {
+      clearTimeout(timeout);
+      document.documentElement.style.visibility = '';
+    }, { once: true });
+  })();
+</script>
