@@ -1,0 +1,91 @@
+{%- if settings.gwp_enabled and settings.gwp_gift_variant_id != blank -%}
+  {%- liquid
+    assign gwp_threshold_cents = settings.gwp_threshold | times: 100 | round
+
+    assign eligible_total = 0
+    assign gift_in_cart = false
+    assign gift_item_key = ''
+
+    for item in cart.items
+      if item.properties._gwp_gift == '1'
+        assign gift_in_cart = true
+        assign gift_item_key = item.key
+      else
+        assign eligible_total = eligible_total | plus: item.line_price
+      endif
+    endfor
+
+    assign remaining = gwp_threshold_cents | minus: eligible_total
+    if remaining < 0
+      assign remaining = 0
+    endif
+
+    assign progress_percent = 0
+    if gwp_threshold_cents > 0
+      assign progress_percent = eligible_total | times: 100 | divided_by: gwp_threshold_cents
+    endif
+    if progress_percent > 100
+      assign progress_percent = 100
+    endif
+  -%}
+
+  <gwp-bar
+    class="gwp-bar"
+    data-threshold="{{ gwp_threshold_cents }}"
+    data-gift-variant-id="{{ settings.gwp_gift_variant_id }}"
+    data-cart-total="{{ eligible_total }}"
+    data-gift-in-cart="{{ gift_in_cart }}"
+    data-gift-item-key="{{ gift_item_key }}"
+    data-section-id="cart-drawer-section"
+  >
+    <p class="gwp-bar__message">
+      {%- if progress_percent >= 100 -%}
+        {{- settings.gwp_unlocked_text -}}
+      {%- else -%}
+        {{- settings.gwp_heading | replace: '[amount]', remaining | money_without_trailing_zeros -}}
+      {%- endif -%}
+    </p>
+
+    <div
+      class="gwp-bar__track"
+      role="progressbar"
+      aria-valuenow="{{ progress_percent }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="gwp-bar__fill" style="width:{{ progress_percent }}%"></div>
+    </div>
+  </gwp-bar>
+
+  <script type="module" src="{{ 'gwp-bar.js' | asset_url }}"></script>
+
+  {% stylesheet %}
+    .gwp-bar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-sm);
+      width: 100%;
+    }
+
+    .gwp-bar__message {
+      margin: 0;
+      font-size: var(--font-paragraph--size);
+      text-align: center;
+    }
+
+    .gwp-bar__track {
+      width: 100%;
+      height: 4px;
+      background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10-25));
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .gwp-bar__fill {
+      height: 100%;
+      background-color: rgb(var(--color-foreground-rgb));
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+  {% endstylesheet %}
+{%- endif -%}

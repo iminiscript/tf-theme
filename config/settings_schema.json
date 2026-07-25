@@ -2127,39 +2127,34 @@
         "default": false
       },
       {
-        "type": "product",
-        "id": "gwp_product",
-        "label": "Gift product"
-      },
-      {
         "type": "number",
         "id": "gwp_threshold",
         "label": "Spend threshold",
-        "default": 50
+        "info": "Enter the amount in your store currency, e.g. 50 for $50.00",
+        "default": 50,
+        "visible_if": "{{ settings.gwp_enabled }}"
       },
       {
         "type": "text",
-        "id": "gwp_message_progress",
+        "id": "gwp_gift_variant_id",
+        "label": "Gift product variant ID",
+        "info": "Numeric variant ID from the product URL in Shopify admin",
+        "visible_if": "{{ settings.gwp_enabled }}"
+      },
+      {
+        "type": "text",
+        "id": "gwp_heading",
         "label": "Progress message",
-        "default": "You're $AMOUNT away from a free gift!"
+        "default": "Spend [amount] more to get a free gift!",
+        "info": "Use [amount] as a placeholder for the remaining spend needed",
+        "visible_if": "{{ settings.gwp_enabled }}"
       },
       {
         "type": "text",
-        "id": "gwp_message_unlocked",
-        "label": "Unlocked message",
-        "default": "You've unlocked your free gift! 🎁"
-      },
-      {
-        "type": "color",
-        "id": "gwp_bar_fill_color",
-        "label": "Bar fill color",
-        "default": "#000000"
-      },
-      {
-        "type": "color",
-        "id": "gwp_bar_track_color",
-        "label": "Bar track color",
-        "default": "#e5e5e5"
+        "id": "gwp_unlocked_text",
+        "label": "Gift unlocked message",
+        "default": "You've unlocked a free gift!",
+        "visible_if": "{{ settings.gwp_enabled }}"
       }
     ]
   }
