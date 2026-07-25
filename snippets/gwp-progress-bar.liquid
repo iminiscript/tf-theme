@@ -1,0 +1,100 @@
+{% doc %}
+  Renders a gift-with-purchase progress bar.
+
+  Displays the cart subtotal progress toward the configured GWP threshold and, when
+  the threshold is met, shows an unlocked message. Guards on settings.gwp_enabled and
+  settings.gwp_product being configured. The bar state is SSR-computed on initial
+  render; gwp-manager.js updates it live after cart mutations.
+
+  @param {string} [context] - Optional context modifier applied as a CSS class suffix
+                              (e.g. 'product' → adds class gwp-progress-bar--product).
+
+  @example
+  {% render 'gwp-progress-bar' %}
+  {% render 'gwp-progress-bar', context: 'product' %}
+{% enddoc %}
+
+{% if settings.gwp_enabled and settings.gwp_product != blank %}
+  {%- liquid
+    assign gwp_variant_id = settings.gwp_product.variants.first.id
+    assign gwp_threshold_cents = settings.gwp_threshold | times: 100
+
+    assign gwp_excluded_price = 0
+    for item in cart.items
+      if item.variant_id == gwp_variant_id
+        assign gwp_excluded_price = item.final_line_price
+        break
+      endif
+    endfor
+
+    assign gwp_subtotal = cart.total_price | minus: gwp_excluded_price
+    if gwp_subtotal < 0
+      assign gwp_subtotal = 0
+    endif
+
+    if gwp_threshold_cents > 0
+      assign progress_pct = gwp_subtotal | times: 100 | divided_by: gwp_threshold_cents
+    else
+      assign progress_pct = 100
+    endif
+    if progress_pct > 100
+      assign progress_pct = 100
+    endif
+
+    assign remaining_cents = gwp_threshold_cents | minus: gwp_subtotal
+    if remaining_cents < 0
+      assign remaining_cents = 0
+    endif
+    assign remaining_amount = remaining_cents | money_without_trailing_zeros
+
+    if gwp_subtotal >= gwp_threshold_cents
+      assign gwp_message = settings.gwp_message_unlocked
+    else
+      assign gwp_message = settings.gwp_message_progress | replace: '$AMOUNT', remaining_amount
+    endif
+  -%}
+
+  <div
+    data-gwp-progress-bar
+    class="gwp-progress-bar{% if context != blank %} gwp-progress-bar--{{ context }}{% endif %}"
+    style="--gwp-fill: {{ settings.gwp_bar_fill_color }}; --gwp-track: {{ settings.gwp_bar_track_color }};"
+  >
+    <p class="gwp-progress-bar__message">
+      {{- gwp_message -}}
+    </p>
+    <div class="gwp-progress-bar__track">
+      <div
+        class="gwp-progress-bar__fill"
+        style="--gwp-pct: {{ progress_pct }}%;"
+      ></div>
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .gwp-progress-bar__track {
+    background: var(--gwp-track, rgb(var(--color-foreground-rgb) / 0.1));
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .gwp-progress-bar__fill {
+    width: var(--gwp-pct, 0%);
+    height: 100%;
+    background: var(--gwp-fill, rgb(var(--color-foreground-rgb)));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .gwp-progress-bar__message {
+    font-size: 0.875rem;
+    text-align: center;
+    margin-block-end: var(--gap-xs);
+    margin-block-start: 0;
+  }
+
+  .gwp-progress-bar--product {
+    margin-block: var(--gap-sm);
+  }
+{% endstylesheet %}

@@ -102,6 +102,12 @@
     "variant_button_border_width": 1,
     "variant_button_radius": 14,
     "variant_button_width": "equal-width-buttons",
+    "gwp_enabled": false,
+    "gwp_threshold": 50,
+    "gwp_message_progress": "You're $AMOUNT away from a free gift!",
+    "gwp_message_unlocked": "You've unlocked your free gift! 🎁",
+    "gwp_bar_fill_color": "#000000",
+    "gwp_bar_track_color": "#e5e5e5",
     "color_palette": {
       "background": "#ffffff",
       "foreground": "#000000",

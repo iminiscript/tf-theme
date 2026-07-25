@@ -20,6 +20,9 @@
 
 {% capture additional_blocks %}
   {% content_for 'blocks' %}
+  {% if settings.gwp_enabled and settings.gwp_product != blank %}
+    {% render 'gwp-progress-bar', context: 'product' %}
+  {% endif %}
 {% endcapture %}
 
 {% render 'deferred-media-product-model-styles' %}

@@ -111,6 +111,7 @@
                 aria-label="{{ 'accessibility.cart' | t }}"
                 style="--header-height: 60px;"
               >
+                {% render 'gwp-progress-bar' %}
                 <scroll-hint class="cart-drawer__items">
                   {% render 'cart-products', context: 'drawer' %}
                 </scroll-hint>
@@ -130,6 +131,23 @@
       </cart-drawer-component>
     </dialog>
   </theme-drawer>
+
+  {% if settings.gwp_enabled and settings.gwp_product != blank %}
+    <gwp-manager
+      data-enabled="true"
+      data-variant-id="{{ settings.gwp_product.variants.first.id }}"
+      data-threshold-cents="{{ settings.gwp_threshold | times: 100 }}"
+      data-message-progress="{{ settings.gwp_message_progress | escape }}"
+      data-message-unlocked="{{ settings.gwp_message_unlocked | escape }}"
+      data-money-format="{{ shop.money_format | strip_html | escape }}"
+      data-currency="{{ cart.currency.iso_code }}"
+    ></gwp-manager>
+    <script
+      src="{{ 'gwp-manager.js' | asset_url }}"
+      type="module"
+      fetchpriority="low"
+    ></script>
+  {% endif %}
 
   {% if render_wrapper %}
     </div>
