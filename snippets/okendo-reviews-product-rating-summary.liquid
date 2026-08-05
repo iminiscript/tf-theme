@@ -1,0 +1,14 @@
+{% doc %}
+  Renders an Okendo Widget Plus star rating summary for a product.
+  Uses the data-oke-star-rating element with a Shopify product ID binding.
+  The Okendo app embed must be enabled under Theme settings → App embeds.
+
+  @param {product} product - The product object to render ratings for. Always pass the caller's local product variable — never the page-level object — so each card shows its own product's rating.
+
+  @example
+  {% render 'okendo-reviews-product-rating-summary', product: card_product %}
+{% enddoc %}
+<div
+  data-oke-star-rating
+  data-oke-reviews-product-id="shopify-{{ product.id }}"
+>{{ product.metafields.okendo.StarRatingSnippet }}</div>

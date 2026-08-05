@@ -1,0 +1,18 @@
+{% doc %}
+  Renders the Okendo Widget Plus full Reviews Widget for a product.
+  Conditionally outputs WidgetPreRenderBodyStyleTags before the widget container.
+  Use only one instance per product-page view.
+  The Okendo app embed must be enabled under Theme settings → App embeds.
+
+  @param {product} product - The product object to render the reviews widget for.
+
+  @example
+  {% render 'okendo-reviews-widget', product: product %}
+{% enddoc %}
+{% if shop.metafields.okendo.WidgetPreRenderBodyStyleTags != blank %}
+  {{- shop.metafields.okendo.WidgetPreRenderBodyStyleTags }}
+{% endif %}
+<div
+  data-oke-widget
+  data-oke-reviews-product-id="shopify-{{ product.id }}"
+>{{ product.metafields.okendo.ReviewsWidgetSnippet }}</div>
